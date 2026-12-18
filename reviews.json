@@ -1,21 +1,21 @@
 {
   "rating": 4.6,
-  "count": 132,
+  "count": 136,
   "salones": {
     "fuen": {
       "rating": 4.6,
-      "count": 132
+      "count": 136
     },
     "huma": {
       "rating": 4.9,
-      "count": 17
+      "count": 19
     }
   },
   "total": {
     "rating": 4.6,
-    "count": 149
+    "count": 155
   },
-  "updated": "2026-10-08",
+  "updated": "2026-12-18",
   "source": "manual",
   "reviews": [
     {

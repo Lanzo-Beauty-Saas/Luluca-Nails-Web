@@ -73,8 +73,9 @@ G_SVG = '<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#4285F4" d=
 # reseñas; ensenar solo el de Fuenlabrada dejaba fuera a Humanes y, al reves,
 # ensenar un unico numero global escondia que Humanes esta en 4,9. Los dos se
 # comprobaron a mano en las fichas el 8-10-2026, hasta que la Action tire sola.
-REVIEWS_FUEN = {"rating": 4.6, "count": 132}
-REVIEWS_HUMA = {"rating": 4.9, "count": 17}
+# Comprobadas a mano en las dos fichas de Google el 18-12-2026 (la Action sigue sin secreto).
+REVIEWS_FUEN = {"rating": 4.6, "count": 136}
+REVIEWS_HUMA = {"rating": 4.9, "count": 19}
 REVIEWS_COUNT_TOTAL = REVIEWS_FUEN["count"] + REVIEWS_HUMA["count"]
 # Media ponderada por numero de resenas, no la media de las dos medias: con 132 y
 # 17 resenas, promediar 4,6 y 4,9 daria 4,75 y seria inflar la nota.
@@ -101,6 +102,51 @@ REVIEWS_SEED = [
   {"name":"noelia vacas","date":"Hace 11 meses","rating":5,"photo":None,
    "text":"Andrea y su equipo son maravillosas y muy buenas profesionales. Utilizan materiales de calidad, se nota en la resistencia de los esmaltes y en la uña. Se adaptan y realizan cualquier diseño de uñas que les pidas."},
 ]
+
+# ------- Los dos salones, cada uno con su página -------
+# Decisión de Pablo (18-12-2026, docs/marketing/seo-webs-salones/03_* del monorepo):
+# UNA web con una página por salón. Cada ficha de Google enlaza a la página de SU
+# salón (lo pide la política de Business Profile), y Google y las IA dejan de ver
+# una web «de Fuenlabrada con Humanes añadido».
+#
+# Las carpetas («fuenlabrada», «humanes-de-madrid») son las mismas que generará
+# «Tu web» del producto: si un día la web se muda allí, las URL no cambian.
+#
+# `texto_propio`: si el salón tiene texto escrito para sus páginas de servicio.
+# Sin él, esas páginas salen con noindex (decisión de Pablo del 18-12: no llenar
+# Google de páginas que solo cambian la dirección; es lo que hizo que Google no
+# indexara la mitad de Arbolex). Humanes lo tendrá cuando Andrea nos dé lo suyo.
+SEDES = {
+  "fuen": {
+    "carpeta": "fuenlabrada", "localidad": "Fuenlabrada", "slug": SLUG_FUEN,
+    "dir": CLIENT["fuen_addr"], "calle": CLIENT["fuen_calle"], "cp": CLIENT["fuen_cp"],
+    "tel": CLIENT["tel"], "tel_ver": CLIENT["phone_display"], "wa": CLIENT["whatsapp"],
+    "maps": CLIENT["fuen_maps"], "horario": CLIENT["fuen_hours"],
+    "mapa_embed": "https://www.google.com/maps?q=Calle%20Escocia%201,%20Fuenlabrada&output=embed",
+    "resenas_google": "https://www.google.com/maps/search/Luluca+Nails+Calle+Escocia+1+Fuenlabrada",
+    "pill": "Nuestro primer salón · +4 años",
+    "presentacion": "Nuestro primer salón, en la calle Escocia: más de cuatro años haciendo uñas en Fuenlabrada. Aquí empezó Luluca y aquí está el equipo con más rodaje.",
+    "texto_propio": True,
+  },
+  "huma": {
+    "carpeta": "humanes-de-madrid", "localidad": "Humanes de Madrid", "slug": SLUG_HUMA,
+    "dir": CLIENT["huma_addr"], "calle": CLIENT["huma_calle"], "cp": CLIENT["huma_cp"],
+    "tel": CLIENT["huma_tel"], "tel_ver": CLIENT["huma_phone_display"],
+    "wa": "https://wa.me/34624110886?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails%20Humanes",
+    "maps": CLIENT["huma_maps"], "horario": CLIENT["huma_hours"],
+    "mapa_embed": "https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed",
+    "resenas_google": "https://www.google.com/maps/search/Luluca+Nails+Avenida+Campo+Hermoso+44+Humanes",
+    "pill": "Recién abierto",
+    "presentacion": "Nuestro segundo salón, en la avenida Campo Hermoso: la misma carta y los mismos precios que en Fuenlabrada, con agenda y equipo propios.",
+    # Sale en la API pública de Lanzo de Humanes (18-12-2026) y no en la de Fuenlabrada.
+    "extra": "En Humanes además hacemos <b>lifting de pestañas</b> (30 €) y lifting con tinte (37 €).",
+    "texto_propio": False,
+  },
+}
+REVIEWS_SEDE = {"fuen": REVIEWS_FUEN, "huma": REVIEWS_HUMA}
+
+def url_sede(k):
+    return "/%s/" % SEDES[k]["carpeta"]
 
 def _esc(s):
     return (s or "").replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
@@ -130,7 +176,7 @@ def write_reviews_json(path="reviews.json"):
     data = {"rating": REVIEWS_RATING, "count": REVIEWS_COUNT,
             "salones": {"fuen": REVIEWS_FUEN, "huma": REVIEWS_HUMA},
             "total": {"rating": REVIEWS_RATING_TOTAL, "count": REVIEWS_COUNT_TOTAL},
-            "updated": "2026-10-08", "source": "manual",
+            "updated": "2026-12-18", "source": "manual",
             "reviews": REVIEWS_SEED}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -143,6 +189,19 @@ def negocios_jsonld():
     proposito: la nota puesta por el propio negocio en su web es justo lo que
     Google trata como resena interesada, y las de verdad ya estan en sus fichas.
     """
+    return _jsonld_script(negocios_grafo())
+
+def _jsonld_script(grafo):
+    return ('<script type="application/ld+json">'
+            + json.dumps({"@context":"https://schema.org","@graph":grafo}, ensure_ascii=False)
+            + '</script>')
+
+def migas(*pasos):
+    """BreadcrumbList. pasos = (nombre, ruta) desde la portada."""
+    return {"@type":"BreadcrumbList","itemListElement":[
+      {"@type":"ListItem","position":i+1,"name":n,"item":SITE_URL+r} for i,(n,r) in enumerate(pasos)]}
+
+def negocios_grafo(solo=None):
     c=CLIENT
     def salon(k, nombre, tel, maps):
         lat,lon = c[k+"_geo"]
@@ -150,7 +209,8 @@ def negocios_jsonld():
           "@type":"NailSalon",
           "@id":SITE_URL+"/#"+k,
           "name":"Luluca Nails "+nombre,
-          "url":SITE_URL+"/",
+          # La página de ESE salón, no la portada: es la que enlaza su ficha de Google.
+          "url":SITE_URL+url_sede(k),
           "image":SITE_URL+"/assets/img/hero.jpg",
           "telephone":tel,
           "priceRange":"€€",
@@ -165,11 +225,11 @@ def negocios_jsonld():
         }
     grafo=[salon("fuen","Fuenlabrada",c["tel"],c["fuen_maps"]),
            salon("huma","Humanes de Madrid",c["huma_tel"],c["huma_maps"])]
-    return ('<script type="application/ld+json">'
-            + json.dumps({"@context":"https://schema.org","@graph":grafo}, ensure_ascii=False)
-            + '</script>')
+    if solo: grafo=[x for x in grafo if x["@id"].endswith("#"+solo)]
+    return grafo
 
-def head(title, desc, jsonld=""):
+def head(title, desc, jsonld="", robots=None, locale="fuen"):
+    meta_robots = '<meta name="robots" content="%s">\n' % robots if robots else ""
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -177,7 +237,7 @@ def head(title, desc, jsonld=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{title}">
+{meta_robots}<meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/img/favicon.png">
@@ -187,7 +247,7 @@ def head(title, desc, jsonld=""):
 <link rel="stylesheet" href="assets/css/styles.css">
 {jsonld}
 </head>
-<body data-locale="fuen">
+<body data-locale="{locale}">
 <div style="background:var(--forest);color:#fff;text-align:center;font-size:13.5px;padding:9px 16px;line-height:1.35">El mismo Luluca Nails de siempre, ahora también en <b style="color:var(--gold-2)">Humanes de Madrid</b> · Reserva online en Fuenlabrada o Humanes</div>
 """
 
@@ -198,6 +258,8 @@ def header(active):
     nav = "".join([
         a("index.html","Inicio","inicio"),
         a("servicios.html","Servicios","servicios"),
+        a(url_sede("fuen"),"Fuenlabrada","fuen"),
+        a(url_sede("huma"),"Humanes","huma"),
         a("galeria.html","Galería","galeria"),
         a("index.html#reservar","Reservar","reservar"),
         a("contacto.html","Contacto","contacto"),
@@ -225,29 +287,49 @@ def footer():
       <a href="{c['whatsapp']}" target="_blank" rel="noopener" aria-label="WhatsApp">{WA_ICON}</a>
     </div>
   </div>
-  <div><h5>Salón Fuenlabrada</h5><a href="{c['fuen_maps']}" target="_blank" rel="noopener">{c['fuen_addr']}</a><a href="tel:{c['tel']}">{c['phone_display']}</a><a href="mailto:{c['email']}">{c['email']}</a><span style="color:#a9b6a9">{c['fuen_hours']}</span></div>
-  <div><h5>Salón Humanes</h5><a href="{c['huma_maps']}" target="_blank" rel="noopener">{c['huma_addr']}</a><a href="tel:{c['huma_tel']}">{c['huma_phone_display']}</a><span style="color:#a9b6a9">{c['huma_hours']}</span></div>
-  <div><h5>Enlaces</h5><a href="servicios.html">Servicios y precios</a>{"".join('<a href="%s">%s</a>' % (g["slug"], g["nav"]) for g in GUIAS)}<a href="galeria.html">Galería</a><a href="index.html#reservar">Reservar cita</a><a href="contacto.html">Contacto</a></div>
+  <div><h5><a href="{url_sede('fuen')}" style="color:inherit">Salón Fuenlabrada</a></h5><a href="{c['fuen_maps']}" target="_blank" rel="noopener">{c['fuen_addr']}</a><a href="tel:{c['tel']}">{c['phone_display']}</a><a href="mailto:{c['email']}">{c['email']}</a><span style="color:#a9b6a9">{c['fuen_hours']}</span></div>
+  <div><h5><a href="{url_sede('huma')}" style="color:inherit">Salón Humanes</a></h5><a href="{c['huma_maps']}" target="_blank" rel="noopener">{c['huma_addr']}</a><a href="tel:{c['huma_tel']}">{c['huma_phone_display']}</a><span style="color:#a9b6a9">{c['huma_hours']}</span></div>
+  <div><h5>Enlaces</h5><a href="servicios.html">Servicios y precios</a>{"".join('<a href="%s">%s</a>' % (url_guia(g, "fuen"), g["nav"]) for g in GUIAS)}<a href="galeria.html">Galería</a><a href="index.html#reservar">Reservar cita</a><a href="contacto.html">Contacto</a></div>
 </div>
 <div class="legal">© 2026 Luluca Nails · Fuenlabrada y Humanes · Reservas gestionadas con Lanzo · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a></div>
 </footer>
 """
 
-def tira_guias(actual=""):
-    """Enlaces a las guias de servicio. Una pagina nueva sin enlaces desde el
+def tira_guias(actual="", sede=None):
+    """Enlaces a las páginas de servicio. Una pagina nueva sin enlaces desde el
     resto del sitio es una pagina que Google tarda en encontrar y que nadie
-    pincha; estas cuelgan de la home, de la carta y del pie."""
-    items = " · ".join(
-      ('<b>%s</b>' % g["nav"]) if g["slug"] == actual
-      else ('<a href="%s">%s</a>' % (g["slug"], g["nav"]))
-      for g in GUIAS)
-    return '<p class="tira-guias">Guías: ' + items + '</p>'
+    pincha; estas cuelgan de la home, de la carta, de cada salón y del pie.
+    Con `sede`, solo las de ese salón; sin ella, las de los dos."""
+    def linea(k):
+        return " · ".join(
+          ('<b>%s</b>' % g["nav"]) if g["id"] == actual
+          else ('<a href="%s">%s</a>' % (url_guia(g, k), g["nav"]))
+          for g in GUIAS)
+    if sede:
+        return '<p class="tira-guias">En %s: %s</p>' % (SEDES[sede]["localidad"], linea(sede))
+    return ''.join('<p class="tira-guias">En <a href="%s">%s</a>: %s</p>'
+                   % (url_sede(k), SEDES[k]["localidad"], linea(k)) for k in SEDES)
 
-def mobilebar():
-    c=CLIENT
+def widget_reserva(sede=None):
+    """El widget de reservas. Con `sede`, llega con ese salón ya elegido (la
+    clienta puede cambiarlo); sin ella, pide elegir, como siempre."""
+    salones = json.dumps([{"k":k,"nombre":s["localidad"],"dir":s["dir"],"slug":s["slug"],"wa":s["wa"]}
+                          for k,s in SEDES.items()], ensure_ascii=False).replace("'", "&#39;")
+    pre = (' data-slug="%s" data-wa="%s"' % (SEDES[sede]["slug"], SEDES[sede]["wa"])) if sede else ""
+    return (f'<div class="cal" id="lz-book" data-api="https://api.lanzo.es/api/public" data-wa="{CLIENT["whatsapp"]}"{pre} '
+            f"data-salones='{salones}' style=\"border-top:4px solid var(--gold-2)\">"
+            '<span class="cal-badge">Reservas · Lanzo</span>'
+            '<div class="lz-status" style="color:var(--muted);font-size:14px;padding:20px 0;text-align:center">Cargando el calendario de reservas…</div>'
+            '</div>')
+
+def mobilebar(sede=None):
+    """Barra fija del móvil. En las páginas de un salón, su WhatsApp y su agenda
+    (la de la misma página), no los de Fuenlabrada en la portada."""
+    wa = SEDES[sede]["wa"] if sede else CLIENT['whatsapp']
+    reservar = "#reservar" if sede else "index.html#reservar"
     return f"""<div class="mobile-book">
-  <a href="{c['whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa call" aria-label="WhatsApp">{WA_ICON}</a>
-  <a href="index.html#reservar" class="btn btn-primary">Reservar cita</a>
+  <a href="{wa}" target="_blank" rel="noopener" class="btn btn-wa call" aria-label="WhatsApp">{WA_ICON}</a>
+  <a href="{reservar}" class="btn btn-primary">Reservar cita</a>
 </div>
 """
 
@@ -268,7 +350,7 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
   var G='<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>';
   function esc(s){return (''+(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function stars(n){n=Math.max(1,Math.min(5,Math.round(n||5)));var s='';for(var i=0;i<n;i++)s+='★';return s;}
-  fetch('reviews.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+  fetch('/reviews.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!d.reviews||!d.reviews.length) return;
     // Las cifras viven marcadas por sitio (total, fuen, huma) y se refrescan todas
     // de una pasada: estan repetidas en el heroe, en la franja y en las fichas, y
@@ -854,10 +936,7 @@ def build_index():
     </ul>
     <a href="{c['whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} ¿Prefieres WhatsApp? Escríbenos</a>
   </div>
-  <div class="cal" id="lz-book" data-api="https://api.lanzo.es/api/public" data-wa="{c['whatsapp']}" data-salones='[{{"k":"fuen","nombre":"Fuenlabrada","dir":"{c['fuen_addr']}","slug":"{SLUG_FUEN}","wa":"{c['whatsapp']}"}},{{"k":"huma","nombre":"Humanes de Madrid","dir":"{c['huma_addr']}","slug":"{SLUG_HUMA}","wa":"{c['huma_whatsapp']}"}}]' style="border-top:4px solid var(--gold-2)">
-    <span class="cal-badge">Reservas · Lanzo</span>
-    <div class="lz-status" style="color:var(--muted);font-size:14px;padding:20px 0;text-align:center">Cargando el calendario de reservas…</div>
-  </div>
+  {widget_reserva()}
 </div></section>
 
 
@@ -905,8 +984,8 @@ def build_index():
   <div class="head"><span class="eyebrow">Dónde estamos</span><h2>Nuestros dos salones</h2></div>
   <p class="subnote">Luluca Nails en Fuenlabrada y en Humanes de Madrid. Cada salón tiene su equipo y su propia agenda: elige el que te pille mejor.</p>
   <div class="loc-grid">
-    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Calle%20Escocia%201,%20Fuenlabrada&output=embed"></iframe></div><div class="body"><span class="tag-here">Fuenlabrada</span><span class="tag-pill">Nuestro primer salón · 4 años</span><h3>Fuenlabrada</h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['fuen_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['fuen_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="fuen">{_num(REVIEWS_FUEN['rating'])}</span> en Google · <span data-rev-count="fuen">{REVIEWS_FUEN['count']}</span> reseñas</div></div><div class="actions"><a href="index.html#reservar" onclick="lzGoto('fuen')" class="btn btn-primary">Reservar en Fuenlabrada</a><a href="{c['whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['fuen_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a></div></div></div>
-    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed"></iframe></div><div class="body"><span class="tag-here">Humanes</span><span class="tag-pill nuevo">Recién abierto</span><h3>Humanes de Madrid</h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['huma_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['huma_phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['huma_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="huma">{_num(REVIEWS_HUMA['rating'])}</span> en Google · <span data-rev-count="huma">{REVIEWS_HUMA['count']}</span> reseñas</div></div><div class="actions"><a href="index.html#reservar" onclick="lzGoto('huma')" class="btn btn-primary">Reservar en Humanes</a><a href="{c['huma_whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['huma_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a></div></div></div>
+    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Calle%20Escocia%201,%20Fuenlabrada&output=embed"></iframe></div><div class="body"><span class="tag-here">Fuenlabrada</span><span class="tag-pill">Nuestro primer salón · 4 años</span><h3><a href="{url_sede('fuen')}" style="color:inherit;text-decoration:none">Fuenlabrada</a></h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['fuen_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['fuen_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="fuen">{_num(REVIEWS_FUEN['rating'])}</span> en Google · <span data-rev-count="fuen">{REVIEWS_FUEN['count']}</span> reseñas</div></div><div class="actions"><a href="index.html#reservar" onclick="lzGoto('fuen')" class="btn btn-primary">Reservar en Fuenlabrada</a><a href="{c['whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['fuen_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a><a href="{url_sede('fuen')}" class="btn btn-ghost">Ver el salón</a></div></div></div>
+    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed"></iframe></div><div class="body"><span class="tag-here">Humanes</span><span class="tag-pill nuevo">Recién abierto</span><h3><a href="{url_sede('huma')}" style="color:inherit;text-decoration:none">Humanes de Madrid</a></h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['huma_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['huma_phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['huma_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="huma">{_num(REVIEWS_HUMA['rating'])}</span> en Google · <span data-rev-count="huma">{REVIEWS_HUMA['count']}</span> reseñas</div></div><div class="actions"><a href="index.html#reservar" onclick="lzGoto('huma')" class="btn btn-primary">Reservar en Humanes</a><a href="{c['huma_whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['huma_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a><a href="{url_sede('huma')}" class="btn btn-ghost">Ver el salón</a></div></div></div>
   </div>
 </div></section>
 {footer()}{mobilebar()}{scripts()}"""
@@ -952,7 +1031,7 @@ def build_servicios():
 # hablan en su nombre y conviene que los lea antes de darlos por buenos.
 GUIAS = [
   {
-    "slug":"manicura-semipermanente.html",
+    "slug":"manicura-semipermanente.html", "id":"manicura-semipermanente",
     "nav":"Manicura semipermanente",
     "title":"Manicura semipermanente en Fuenlabrada y Humanes | Luluca Nails",
     "desc":"Manicura semipermanente desde 14,90 € en Luluca Nails, Fuenlabrada y Humanes de Madrid. Esmaltes 100% veganos de larga duración. Reserva tu cita online en un minuto.",
@@ -988,7 +1067,7 @@ GUIAS = [
     ],
   },
   {
-    "slug":"unas-de-gel-y-acrilico.html",
+    "slug":"unas-de-gel-y-acrilico.html", "id":"unas-de-gel-y-acrilico",
     "nav":"Uñas de gel y acrílico",
     "title":"Uñas de gel y acrílico en Fuenlabrada y Humanes | Luluca Nails",
     "desc":"Uñas esculpidas de gel y acrílico desde 31,90 € en Luluca Nails, Fuenlabrada y Humanes de Madrid. Uñas nuevas, rellenos, baby boomer y reconstrucción de uñas mordidas.",
@@ -1025,7 +1104,7 @@ GUIAS = [
     ],
   },
   {
-    "slug":"nivelacion.html",
+    "slug":"nivelacion.html", "id":"nivelacion-de-unas", "nombre":"Nivelación de uñas",
     "nav":"Nivelación",
     "title":"Nivelación de uñas en Fuenlabrada y Humanes | Luluca Nails",
     "desc":"Nivelación de uñas con base rubber por 27 € en Luluca Nails, Fuenlabrada y Humanes de Madrid. Para uñas finas, curvadas o que se parten. Reserva tu cita online.",
@@ -1059,40 +1138,131 @@ GUIAS = [
 
 H2 = '<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:clamp(26px,3.4vw,34px);color:var(--forest);margin:%s">%s</h2>'
 
-def build_guia(g):
-    bloques = "".join(H2 % ("34px 0 12px", t) + b for t, b in g["cuerpo"])
+def url_guia(g, k):
+    return "%s%s/" % (url_sede(k), g["id"])
+
+def _en_sede(texto, k):
+    """El texto de una guía, llevado a un salón: los enlaces entre guías apuntan
+    a las del MISMO salón, y «Fuenlabrada y Humanes de Madrid» pasa a ser ese."""
+    for o in GUIAS:
+        texto = texto.replace('href="%s"' % o["slug"], 'href="%s"' % url_guia(o, k))
+    return texto.replace("Fuenlabrada y Humanes de Madrid", SEDES[k]["localidad"]) \
+                .replace("Fuenlabrada y Humanes", SEDES[k]["localidad"])
+
+def build_guia(g, k):
+    """La página de un servicio EN UN SALÓN: /fuenlabrada/manicura-semipermanente/.
+    El cuerpo explicativo es el de la guía; lo que es de ese salón —dirección,
+    horario, WhatsApp, agenda ya elegida, reseñas de su ficha— va arriba.
+    Si el salón no tiene texto propio, noindex (ver SEDES)."""
+    s = SEDES[k]
+    loc = s["localidad"]
+    titulo = "%s en %s | Luluca Nails" % (g.get("nombre", g["nav"]), loc)
+    desc = _en_sede(g["desc"], k)
+    h1 = "%s en %s" % (g.get("nombre", g["nav"]), loc)
+    robots = None if s["texto_propio"] else "noindex, follow"
+    bloques = "".join(H2 % ("34px 0 12px", t) + _en_sede(b, k) for t, b in g["cuerpo"])
     filas = "".join(
       '<div class="g-fila"><div><b>%s</b>%s</div><span class="g-precio">%s</span></div>'
       % (n, ("<small>" + d + "</small>" if d else ""), pr)
       for n, d, pr in g["precios"])
-    faqs = "".join('<details class="g-faq"><summary>%s</summary><p>%s</p></details>' % (q, a)
+    faqs = "".join('<details class="g-faq"><summary>%s</summary><p>%s</p></details>' % (q, _en_sede(a, k))
                    for q, a in g["faq"])
-    faq_ld = json.dumps({"@context":"https://schema.org","@type":"FAQPage",
-      "mainEntity":[{"@type":"Question","name":q,
-                     "acceptedAnswer":{"@type":"Answer","text":a}} for q, a in g["faq"]]},
-      ensure_ascii=False)
-    body = f"""{header('servicios')}
-<section class="page-hero"><span class="eyebrow">{g['eyebrow']}</span><h1>{g['h1']}</h1><p>{g['intro']}</p></section>
+    otra = [o for o in SEDES if o != k][0]
+    rev = REVIEWS_SEDE[k]
+    grafo = negocios_grafo(k) + [
+      migas(("Inicio","/"), ("Luluca Nails "+loc, url_sede(k)), (g["nav"], url_guia(g, k))),
+      {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,
+        "acceptedAnswer":{"@type":"Answer","text":_en_sede(a, k)}} for q, a in g["faq"]]},
+    ]
+    body = f"""{header(k)}
+<section class="page-hero"><span class="eyebrow"><a href="{url_sede(k)}" style="color:inherit">Luluca Nails {loc}</a> · {g['eyebrow']}</span><h1>{h1}</h1><p>{g['intro']}</p></section>
 <section class="sec-pad" style="padding-top:20px"><div class="wrap" style="max-width:860px">
   <div class="g-datos">
     <div><span>Desde</span><b>{g['desde']}</b></div>
     <div><span>La cita dura</span><b>{g['dura']}</b></div>
     <div><span>Te aguanta</span><b>{g['aguanta']}</b></div>
-    <div><span>Dónde</span><b>Fuenlabrada y Humanes</b></div>
+    <div><span>Dónde</span><b>{s['calle']}, {loc}</b></div>
   </div>
+  <p style="margin:16px 0 0;color:var(--muted);font-size:14.5px">Salón de {loc}: {s['horario']} · <a href="tel:{s['tel']}">{s['tel_ver']}</a> · <b style="color:var(--forest)"><span data-rev-score="{k}">{_num(rev['rating'])}</span>★</b> en Google (<span data-rev-count="{k}">{rev['count']}</span> reseñas) · <a href="{s['wa']}" target="_blank" rel="noopener">WhatsApp</a></p>
   <div class="g-cuerpo">{bloques}</div>
   {H2 % ("40px 0 14px", "Precios")}
   <div class="g-precios">{filas}</div>
-  <div class="disc" style="margin:14px 0 0">Precios de la carta del salón. Las duraciones son aproximadas y pueden variar según el estado de la uña.</div>
+  <div class="disc" style="margin:14px 0 0">Precios de la carta del salón, iguales en Fuenlabrada y en Humanes. Las duraciones son aproximadas y pueden variar según el estado de la uña.</div>
   {H2 % ("40px 0 14px", "Preguntas frecuentes")}
   {faqs}
-  {tira_guias(g['slug'])}
-  <p style="margin-top:18px;color:var(--muted);font-size:14.5px">¿Buscas otra cosa? Mira la <a href="servicios.html">carta completa con todos los precios</a> o la <a href="galeria.html">galería de trabajos</a>.</p>
+  {tira_guias(g['id'], k)}
+  <p style="margin-top:18px;color:var(--muted);font-size:14.5px">¿Te pilla mejor el otro salón? <a href="{url_guia(g, otra)}">{g['nav']} en {SEDES[otra]['localidad']}</a>. ¿Buscas otra cosa? Mira la <a href="servicios.html">carta completa</a> o la <a href="galeria.html">galería de trabajos</a>.</p>
 </div></section>
-<section class="reserva-band"><span class="eyebrow" style="color:var(--gold-2)">Reserva online</span><h2>Reserva en el salón que te pille mejor</h2><p>Fuenlabrada o Humanes de Madrid, cada uno con su propia agenda. Eliges día y hora, y la cita queda confirmada al momento.</p><a href="index.html#reservar" class="btn btn-gold">Ir a reservar</a></section>
-{footer()}{mobilebar()}{scripts()}"""
-    return head(g["title"], g["desc"],
-                negocios_jsonld() + '<script type="application/ld+json">' + faq_ld + '</script>') + body
+<section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
+  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">La agenda del salón de {loc} ya viene elegida. Si prefieres el otro, cámbialo arriba.</p></div>
+  {widget_reserva(k)}
+</div></section>
+{footer()}{mobilebar(k)}{scripts()}"""
+    return head(titulo, desc, _jsonld_script(grafo), robots=robots, locale=k) + body
+
+def build_sede(k):
+    """La página de un salón: /fuenlabrada/ y /humanes-de-madrid/. Es la que
+    enlaza su ficha de Google. Todo lo que hay aquí es de ese salón: dirección,
+    horario, teléfono, nota y reseñas de su ficha, mapa y agenda ya elegida."""
+    s = SEDES[k]
+    loc = s["localidad"]
+    otra = [o for o in SEDES if o != k][0]
+    rev = REVIEWS_SEDE[k]
+    titulo = "Salón de uñas en %s · Luluca Nails" % loc
+    desc = ("Luluca Nails %s: %s. Manicura semipermanente, uñas de gel y acrílico, nivelación, "
+            "pedicura, cejas y pestañas. %s. Reserva online." % (loc, s["dir"], s["horario"]))
+    servicios = "".join(
+      '<a class="cat" href="%s"><div class="c-body"><h3>%s</h3><p>Desde %s · %s</p><span class="more">Ver %s en %s →</span></div></a>'
+      % (url_guia(g, k), g["nav"], g["desde"], g["dura"], g["nav"].lower(), loc) for g in GUIAS)
+    grafo = negocios_grafo(k) + [migas(("Inicio","/"), ("Luluca Nails "+loc, url_sede(k)))]
+    extra = ('<p style="margin-top:14px">%s</p>' % s["extra"]) if s.get("extra") else ""
+    body = f"""{header(k)}
+<section class="page-hero"><span class="eyebrow">Luluca Nails · {s['pill']}</span><h1>Salón de uñas en {loc}</h1><p>{s['presentacion']}</p>
+  <p class="hero-actions" style="justify-content:center;margin-top:18px"><a href="#reservar" class="btn btn-gold">{CAL_ICON} Reservar en {loc}</a> <a href="{s['wa']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a></p></section>
+<section class="sec-pad" style="padding-top:10px"><div class="wrap" style="max-width:960px">
+  <div class="contact-grid">
+    <div class="contact-card">
+      <h2 style="font-family:'Cormorant Garamond',serif;color:var(--forest);font-size:28px;margin:0 0 4px">Lo esencial en {loc}</h2>
+      <div class="contact-row"><b>Dirección:</b>&nbsp;{s['dir']} ({s['cp']})</div>
+      <div class="contact-row"><b>Horario:</b>&nbsp;{s['horario']}</div>
+      <div class="contact-row"><b>Teléfono:</b>&nbsp;<a href="tel:{s['tel']}">{s['tel_ver']}</a></div>
+      <div class="contact-row"><b>En Google:</b>&nbsp;<span data-rev-score="{k}">{_num(rev['rating'])}</span>★ · <span data-rev-count="{k}">{rev['count']}</span> reseñas · <a href="{s['resenas_google']}" target="_blank" rel="noopener">leerlas</a></div>
+      <div class="contact-actions">
+        <a href="{s['wa']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a>
+        <a href="tel:{s['tel']}" class="btn btn-ghost">Llamar</a>
+        <a href="{s['maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a>
+      </div>
+    </div>
+    <div class="map-embed"><iframe loading="lazy" title="Mapa de Luluca Nails {loc}" src="{s['mapa_embed']}"></iframe></div>
+  </div>
+</div></section>
+<section class="cats sec-pad"><div class="wrap">
+  <div class="head"><span class="eyebrow">Qué hacemos en {loc}</span><h2>Servicios del salón de {loc}</h2><p>Uñas, pies, nail art, cejas y pestañas, depilación con hilo y gemas dentales. Precios en la <a href="servicios.html">carta completa</a>.{extra}</p></div>
+  <div class="cat-grid">{servicios}</div>
+</div></section>
+<section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
+  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">La agenda de este salón ya viene elegida. Confirmación al momento y recordatorio automático.</p></div>
+  {widget_reserva(k)}
+</div></section>
+<section class="sec-pad" style="padding-top:30px"><div class="wrap" style="max-width:860px;text-align:center">
+  <p style="color:var(--muted)">También estamos en <a href="{url_sede(otra)}"><b>{SEDES[otra]['localidad']}</b></a> ({SEDES[otra]['dir']}), con su propia agenda.</p>
+</div></section>
+{footer()}{mobilebar(k)}{scripts()}"""
+    return head(titulo, desc, _jsonld_script(grafo), locale=k) + body
+
+def redireccion(destino):
+    """GitHub Pages no sabe hacer un 301. Lo que hace las veces: un refresco
+    inmediato (Google lo trata como redirección permanente) y el canonical a la
+    dirección nueva. Para las URL viejas de las guías, que ya estaban indexadas."""
+    url = SITE_URL + destino
+    return f"""<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<title>Esta página se ha movido · Luluca Nails</title>
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="0; url={destino}">
+<script>location.replace("{destino}"+location.hash)</script>
+</head><body><p>Esta página se ha movido a <a href="{destino}">{url}</a>.</p></body></html>
+"""
 
 # ---------- GALERÍA ----------
 def build_galeria():
@@ -1213,13 +1383,22 @@ def legal_page(title, desc, body_html):
   <div class="legal-body">{body_html}</div>
 </div></section>
 {footer()}{mobilebar()}{scripts()}"""
-    return head(title+" — Luluca Nails", desc)+body
+    # noindex: el aviso legal salía como enlace de sitio en las búsquedas de la
+    # marca, enseñando nombre y NIF de la titular. Sigue enlazado en el pie (lo
+    # exige la LSSI); solo deja de pedirse a Google que lo enseñe.
+    return head(title+" — Luluca Nails", desc, robots="noindex, follow")+body
+
+def ruta_publica(path):
+    """«index.html» → «/», «fuenlabrada/index.html» → «/fuenlabrada/»."""
+    if path == "index.html": return "/"
+    if path.endswith("/index.html"): return "/" + path[:-len("index.html")]
+    return "/" + path
 
 def canonical_block(path):
     """Metadatos sociales y canonical. Se inyectan aqui, en el escritor, para no
     tocar las 5 llamadas a head(). Sin esto, cada enlace compartido por WhatsApp
     sale como tarjeta sin foto."""
-    url = SITE_URL + "/" + ("" if path == "index.html" else path)
+    url = SITE_URL + ruta_publica(path)
     a = '<meta property="og:type" content="website">'
     return a + "\n" + "\n".join([
       '<meta property="og:site_name" content="Luluca Nails">',
@@ -1230,43 +1409,97 @@ def canonical_block(path):
       '<link rel="canonical" href="%s">' % url,
     ])
 
-PAGINAS = ["index.html", "servicios.html", "galeria.html", "contacto.html",
-           "aviso-legal.html", "privacidad.html", "cookies.html"]
+# Lo que se ha escrito y si se pide a Google que lo indexe: de aquí sale el sitemap.
+ESCRITAS = []   # (ruta pública, indexable)
+
+# Bots de buscadores de IA, nombrados uno a uno: «Allow: /» ya los deja pasar,
+# pero hay quien solo mira su propia línea, y así consta que es a propósito.
+BOTS_IA = ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "ClaudeBot",
+           "Claude-SearchBot", "Google-Extended", "Applebot-Extended", "Bingbot"]
 
 def write_sitemap(fecha):
-    """Sitemap y robots. No habia ninguno de los dos: Google llegaba a las
-    paginas internas solo siguiendo enlaces, y a una pagina nueva eso le cuesta
-    semanas."""
-    rutas = PAGINAS[:1] + [g["slug"] for g in GUIAS] + PAGINAS[1:]
+    """Sitemap con solo lo indexable (fuera las legales, las páginas noindex de
+    Humanes y las direcciones viejas que redirigen) y robots con los bots de IA."""
+    prioridad = lambda r: "1.0" if r == "/" else ("0.9" if r in [url_sede(k) for k in SEDES] else
+                          ("0.8" if r.count("/") == 3 else "0.6"))
     urls = "".join(
       "  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n"
-      % (SITE_URL + "/" + ("" if r == "index.html" else r), fecha,
-         "1.0" if r == "index.html" else ("0.8" if r in [g["slug"] for g in GUIAS] else "0.6"))
-      for r in rutas)
+      % (SITE_URL + r, fecha, prioridad(r)) for r, ok in ESCRITAS if ok)
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
       '<?xml version="1.0" encoding="UTF-8"?>\n'
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    robots = "User-agent: *\nAllow: /\n\n" + "".join("User-agent: %s\nAllow: /\n\n" % b for b in BOTS_IA)
     open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(
-      "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE_URL)
-    print("wrote sitemap.xml y robots.txt")
+      robots + "Sitemap: %s/sitemap.xml\n" % SITE_URL)
+    print("wrote sitemap.xml (%d URL) y robots.txt" % sum(1 for _, ok in ESCRITAS if ok))
 
-def w(path,html):
+def write_llms():
+    """/llms.txt: quién es Luluca, en texto llano, para los buscadores de IA.
+    Solo datos que están en esta web y en la carta: nada que no se pueda comprobar."""
+    L = ["# Luluca Nails", "",
+         "> Salón de uñas, cejas y pestañas con dos salones en el sur de Madrid: Fuenlabrada y Humanes de Madrid. "
+         "Manicura semipermanente, uñas de gel y acrílico, nivelación, pedicura, nail art, cejas, pestañas, "
+         "depilación con hilo y gemas dentales. Esmaltes 100% veganos. Misma carta y mismos precios en los dos salones; "
+         "cada uno con su agenda, su teléfono y su WhatsApp. Reserva online en " + SITE_URL + "/", ""]
+    L += ["## Salones", ""]
+    for k, x in SEDES.items():
+        r = REVIEWS_SEDE[k]
+        L.append("- [Luluca Nails %s](%s%s): %s, %s. Horario: %s. Teléfono: %s. Google: %s★ (%d reseñas)."
+                 % (x["localidad"], SITE_URL, url_sede(k), x["dir"], x["cp"], x["horario"], x["tel_ver"],
+                    _num(r["rating"]), r["count"]))
+    L += ["", "## Servicios", ""]
+    for g in GUIAS:
+        L.append("- [%s](%s%s): desde %s, cita de %s, aguanta %s." % (g["nav"], SITE_URL, url_guia(g, "fuen"),
+                 g["desde"], g["dura"], g["aguanta"]))
+    L += ["- [Carta completa con precios](%s/servicios.html)" % SITE_URL,
+          "", "## Direcciones", "",
+          "- Página de cada salón: %s/<salón>/ (fuenlabrada, humanes-de-madrid)" % SITE_URL,
+          "- Cada servicio en cada salón: %s/<salón>/<servicio>/" % SITE_URL, ""]
+    open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write("\n".join(L))
+    print("wrote llms.txt")
+
+# Sin tocar lo que va entre comillas simples del JavaScript del widget
+# (`href="'+WA+'"`): eso no es una dirección, es un trozo de cadena.
+_NO_ABS = re.compile(r'(href|src)="(?!(?:https?:|mailto:|tel:|#|/|data:|javascript:|\'|"))')
+
+def absolutas(html):
+    """Todas las direcciones internas desde la raíz. Antes eran relativas
+    («assets/…», «servicios.html»), que solo funcionan en páginas de primer
+    nivel: en /fuenlabrada/… se rompían la hoja de estilos, las fotos y los
+    enlaces."""
+    html = _NO_ABS.sub(r'\1="/', html)
+    html = html.replace('="/index.html', '="/').replace("openLb('assets/", "openLb('/assets/")
+    return html
+
+def w(path, html):
     a = '<meta property="og:type" content="website">'
     if a in html and 'rel="canonical"' not in html:
         html = html.replace(a, canonical_block(path), 1)
-    open(os.path.join(OUT, path),"w",encoding="utf-8").write(html)
-    print("wrote",path,len(html)//1024,"KB")
+    html = absolutas(html)
+    destino = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    open(destino, "w", encoding="utf-8").write(html)
+    ESCRITAS.append((ruta_publica(path), 'name="robots" content="noindex' not in html and 'http-equiv="refresh"' not in html))
+    print("wrote", path, len(html)//1024, "KB")
 
+import datetime
 w("index.html",build_index())
+for _k in SEDES:
+    w(SEDES[_k]["carpeta"] + "/index.html", build_sede(_k))
+    for _g in GUIAS:
+        w("%s/%s/index.html" % (SEDES[_k]["carpeta"], _g["id"]), build_guia(_g, _k))
 w("servicios.html",build_servicios())
 w("galeria.html",build_galeria())
 w("contacto.html",build_contacto())
 w("aviso-legal.html",legal_page("Aviso legal","Aviso legal de Luluca Nails, salón de belleza en Fuenlabrada.",AVISO_BODY))
 w("privacidad.html",legal_page("Política de privacidad","Política de privacidad de Luluca Nails conforme al RGPD.",PRIV_BODY))
 w("cookies.html",legal_page("Política de cookies","Política de cookies de la web de Luluca Nails.",COOKIES_BODY))
+# Las guías vivían en la raíz (/manicura-semipermanente.html…) y ya estaban
+# indexadas: pasan a ser las de Fuenlabrada, el salón con su texto propio.
 for _g in GUIAS:
-    w(_g["slug"], build_guia(_g))
-write_sitemap("2026-10-08")
+    w(_g["slug"], redireccion(url_guia(_g, "fuen")))
+write_sitemap(datetime.date.today().isoformat())
+write_llms()
 write_reviews_json(os.path.join(OUT,"reviews.json"))
 print("wrote reviews.json")
 print("OK")
