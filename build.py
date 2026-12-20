@@ -315,20 +315,22 @@ def tira_guias(actual="", sede=None):
                    % (url_sede(k), SEDES[k]["localidad"], linea(k)) for k in SEDES)
 
 def widget_reserva(sede=None):
-    """La reserva: el selector de los dos salones (diseño de Luluca) y, debajo, el
-    widget de Lanzo del salón elegido. Con `sede`, llega con ese salón ya elegido;
-    sin ella (la portada), pide elegir. Ver el script en scripts()."""
-    salones = json.dumps([{"k":k,"slug":s["slug"]} for k,s in SEDES.items()]).replace("'", "&#39;")
-    botones = "".join(
-      '<button type="button" class="lz-locbtn lz-sal%s" data-k="%s" data-slug="%s" aria-pressed="%s"><span class="lz-sal-n">%s</span><span class="lz-sal-d">%s</span></button>'
-      % (" on" if k == sede else "", k, s["slug"], "true" if k == sede else "false", s["localidad"], s["dir"])
-      for k, s in SEDES.items())
-    huecos = "".join('<div id="lz-w-%s" class="lz-w" hidden></div>' % k for k in SEDES)
-    inicial = (' data-inicial="%s"' % sede) if sede else ""
-    aviso = "" if sede else '<div id="lz-salaviso" class="lz-pick">↑ Elige el salón donde quieres tu cita y te enseñamos sus servicios y sus horas libres.</div>'
-    return (f'<div id="lz-book" class="lz-book" data-widget="{WIDGET_URL}"{inicial} data-salones=\'{salones}\'>'
-            '<div class="lz-paso">Elige tu salón · cada uno tiene su propia agenda</div>'
-            f'<div class="lz-salones">{botones}</div>{aviso}{huecos}</div>')
+    """La reserva. UNA PÁGINA POR SALÓN TAMBIÉN AQUÍ (Pablo, 20-12-2026): en la página
+    de un salón, solo el widget de Lanzo de ese salón, sin selector; quien quiera el
+    otro tiene un enlace a SU página. En la portada no hay widget: dos tarjetas que
+    llevan a la reserva de cada salón. Así cada página habla de un solo sitio, que es
+    lo que hace que Google y la clienta no se confundan."""
+    if not sede:
+        tarjetas = "".join(
+          '<a class="lz-sal" href="%s#reservar"><span class="lz-sal-n">Reservar en %s</span><span class="lz-sal-d">%s</span></a>'
+          % (url_sede(k), s["localidad"], s["dir"]) for k, s in SEDES.items())
+        return ('<div class="lz-book"><div class="lz-paso">¿En qué salón quieres tu cita?</div>'
+                f'<div class="lz-salones lz-salones-col">{tarjetas}</div>'
+                '<div class="lz-pick">Cada salón tiene su propia agenda y su propio equipo: la cita se guarda solo en el que elijas.</div></div>')
+    otra = [o for o in SEDES if o != sede][0]
+    return (f'<div id="lz-book" class="lz-book" data-widget="{WIDGET_URL}" data-salon="{SEDES[sede]["slug"]}">'
+            '<div id="lz-w" class="lz-w"></div>'
+            f'<p class="lz-otro">¿Te pilla mejor <a href="{url_sede(otra)}#reservar">{SEDES[otra]["localidad"]}</a>? Reserva en su página: cada salón tiene su agenda.</p></div>')
 
 def mobilebar(sede=None):
     """Barra fija del móvil. En las páginas de un salón, su WhatsApp y su agenda
@@ -379,46 +381,17 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     }).join('');
   }).catch(function(){});
 })();
-// ===== Reservas: el widget de Lanzo, uno por salón =====
+// ===== Reservas: el widget de Lanzo del salón de esta página =====
 // Decisión de Pablo (20-12-2026): la reserva es la de Lanzo (app.lanzo.es/embed/widget.js)
-// y no un widget propio. Así le llega a Luluca, sin tocar este repositorio, cada
-// mejora del producto: varios servicios en una visita, la política de cancelación,
-// «Añadir a mi calendario» y «Tu cita», los servicios «solo por WhatsApp», la
-// garantía con tarjeta... El widget propio que había aquí (v1-v3, oct-dic 2026) está
-// en el historial de git.
-//
-// El widget de Lanzo es de UN salón. Encima va el selector de los dos, con el diseño
-// de Luluca; el widget de cada salón se carga la primera vez que se elige y se
-// guarda, así que cambiar de uno a otro y volver no recarga nada.
+// y no un widget propio, así le llega a Luluca cada mejora del producto sin tocar este
+// repositorio (varios servicios, política de cancelación, «Tu cita», «solo por
+// WhatsApp», garantía...). El widget propio (v1-v3) está en el historial de git.
+// Uno por página y sin selector: cada página es de UN salón (ver widget_reserva).
 (function(){
-  var root=document.getElementById('lz-book'); if(!root) return;
-  var SALONES=[]; try{ SALONES=JSON.parse(root.dataset.salones||'[]'); }catch(e){}
-  var WIDGET=root.dataset.widget;
-  function porK(k){ return SALONES.filter(function(sa){return sa.k===k;})[0]; }
-  function montar(sa){
-    var box=document.getElementById('lz-w-'+sa.k); if(!box||box.dataset.montado) return;
-    box.dataset.montado='1';
-    var sc=document.createElement('script');
-    sc.src=WIDGET; sc.dataset.salon=sa.slug; sc.dataset.target='#lz-w-'+sa.k;
-    document.body.appendChild(sc);
-  }
-  function elegir(k){
-    var sa=porK(k); if(!sa) return;
-    root.querySelectorAll('.lz-sal').forEach(function(b){ b.classList.toggle('on', b.dataset.k===k); b.setAttribute('aria-pressed', b.dataset.k===k?'true':'false'); });
-    SALONES.forEach(function(o){ var bx=document.getElementById('lz-w-'+o.k); if(bx) bx.hidden=(o.k!==k); });
-    var av=document.getElementById('lz-salaviso'); if(av) av.hidden=true;
-    montar(sa);
-    if(typeof window.setLocale==='function'){ try{ window.setLocale(k); }catch(e){} }
-  }
-  root.addEventListener('click', function(ev){
-    var b=ev.target.closest && ev.target.closest('.lz-sal'); if(b){ ev.preventDefault(); elegir(b.dataset.k); }
-  });
-  // `lzGoto('huma')` de los botones «Reservar en …» de la portada sigue funcionando.
-  window.__lzSwitch=function(slug){ var sa=SALONES.filter(function(o){return o.slug===slug;})[0]; if(sa) elegir(sa.k); };
-  // SIN SALÓN NO SE CARGA NADA, Y ES A PROPÓSITO (como antes): quien no se fija reserva
-  // en el salón equivocado. En la portada se elige a mano; en la página de un salón
-  // viene elegido.
-  if(root.dataset.inicial) elegir(root.dataset.inicial);
+  var root=document.getElementById('lz-book'); if(!root||!root.dataset.salon) return;
+  var sc=document.createElement('script');
+  sc.src=root.dataset.widget; sc.dataset.salon=root.dataset.salon; sc.dataset.target='#lz-w';
+  document.body.appendChild(sc);
 })();
 </script>
 </body>
@@ -543,8 +516,8 @@ def build_index():
   <div class="head"><span class="eyebrow">Dónde estamos</span><h2>Nuestros dos salones</h2></div>
   <p class="subnote">Luluca Nails en Fuenlabrada y en Humanes de Madrid. Cada salón tiene su equipo y su propia agenda: elige el que te pille mejor.</p>
   <div class="loc-grid">
-    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Calle%20Escocia%201,%20Fuenlabrada&output=embed"></iframe></div><div class="body"><span class="tag-here">Fuenlabrada</span><span class="tag-pill">Nuestro primer salón · 4 años</span><h3><a href="{url_sede('fuen')}" style="color:inherit;text-decoration:none">Fuenlabrada</a></h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['fuen_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['fuen_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="fuen">{_num(REVIEWS_FUEN['rating'])}</span> en Google · <span data-rev-count="fuen">{REVIEWS_FUEN['count']}</span> reseñas</div></div><div class="actions"><a href="index.html#reservar" onclick="lzGoto('fuen')" class="btn btn-primary">Reservar en Fuenlabrada</a><a href="{c['whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['fuen_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a><a href="{url_sede('fuen')}" class="btn btn-ghost">Ver el salón</a></div></div></div>
-    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed"></iframe></div><div class="body"><span class="tag-here">Humanes</span><span class="tag-pill nuevo">Recién abierto</span><h3><a href="{url_sede('huma')}" style="color:inherit;text-decoration:none">Humanes de Madrid</a></h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['huma_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['huma_phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['huma_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="huma">{_num(REVIEWS_HUMA['rating'])}</span> en Google · <span data-rev-count="huma">{REVIEWS_HUMA['count']}</span> reseñas</div></div><div class="actions"><a href="index.html#reservar" onclick="lzGoto('huma')" class="btn btn-primary">Reservar en Humanes</a><a href="{c['huma_whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['huma_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a><a href="{url_sede('huma')}" class="btn btn-ghost">Ver el salón</a></div></div></div>
+    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Calle%20Escocia%201,%20Fuenlabrada&output=embed"></iframe></div><div class="body"><span class="tag-here">Fuenlabrada</span><span class="tag-pill">Nuestro primer salón · 4 años</span><h3><a href="{url_sede('fuen')}" style="color:inherit;text-decoration:none">Fuenlabrada</a></h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['fuen_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['fuen_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="fuen">{_num(REVIEWS_FUEN['rating'])}</span> en Google · <span data-rev-count="fuen">{REVIEWS_FUEN['count']}</span> reseñas</div></div><div class="actions"><a href="{url_sede('fuen')}#reservar" class="btn btn-primary">Reservar en Fuenlabrada</a><a href="{c['whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['fuen_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a><a href="{url_sede('fuen')}" class="btn btn-ghost">Ver el salón</a></div></div></div>
+    <div class="loc"><div class="map"><iframe loading="lazy" src="https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed"></iframe></div><div class="body"><span class="tag-here">Humanes</span><span class="tag-pill nuevo">Recién abierto</span><h3><a href="{url_sede('huma')}" style="color:inherit;text-decoration:none">Humanes de Madrid</a></h3><div class="info"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {c['huma_addr']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> {c['huma_phone_display']}</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {c['huma_hours']}</div><div><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg> <span data-rev-score="huma">{_num(REVIEWS_HUMA['rating'])}</span> en Google · <span data-rev-count="huma">{REVIEWS_HUMA['count']}</span> reseñas</div></div><div class="actions"><a href="{url_sede('huma')}#reservar" class="btn btn-primary">Reservar en Humanes</a><a href="{c['huma_whatsapp']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a><a href="{c['huma_maps']}" target="_blank" rel="noopener" class="btn btn-ghost">Cómo llegar</a><a href="{url_sede('huma')}" class="btn btn-ghost">Ver el salón</a></div></div></div>
   </div>
 </div></section>
 {footer()}{mobilebar()}{scripts()}"""
@@ -753,7 +726,7 @@ def build_guia(g, k):
   <p style="margin-top:18px;color:var(--muted);font-size:14.5px">¿Te pilla mejor el otro salón? <a href="{url_guia(g, otra)}">{g['nav']} en {SEDES[otra]['localidad']}</a>. ¿Buscas otra cosa? Mira la <a href="servicios.html">carta completa</a> o la <a href="galeria.html">galería de trabajos</a>.</p>
 </div></section>
 <section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
-  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">La agenda del salón de {loc} ya viene elegida. Si prefieres el otro, cámbialo arriba.</p></div>
+  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">La agenda del salón de {loc}. Confirmación al momento y recordatorio automático.</p></div>
   {widget_reserva(k)}
 </div></section>
 {footer()}{mobilebar(k)}{scripts()}"""
@@ -800,7 +773,7 @@ def build_sede(k):
   <div class="cat-grid">{servicios}</div>
 </div></section>
 <section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
-  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">La agenda de este salón ya viene elegida. Confirmación al momento y recordatorio automático.</p></div>
+  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">Confirmación al momento y recordatorio automático.</p></div>
   {widget_reserva(k)}
 </div></section>
 <section class="sec-pad" style="padding-top:30px"><div class="wrap" style="max-width:860px;text-align:center">

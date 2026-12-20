@@ -52,8 +52,8 @@
   <p style="margin-top:18px;color:var(--muted);font-size:14.5px">¿Te pilla mejor el otro salón? <a href="/fuenlabrada/nivelacion-de-unas/">Nivelación en Fuenlabrada</a>. ¿Buscas otra cosa? Mira la <a href="/servicios.html">carta completa</a> o la <a href="/galeria.html">galería de trabajos</a>.</p>
 </div></section>
 <section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
-  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en Humanes de Madrid</h2><p style="color:var(--muted)">La agenda del salón de Humanes de Madrid ya viene elegida. Si prefieres el otro, cámbialo arriba.</p></div>
-  <div id="lz-book" class="lz-book" data-widget="https://app.lanzo.es/embed/widget.js" data-inicial="huma" data-salones='[{"k": "fuen", "slug": "luluca-nails-fuenlabrada"}, {"k": "huma", "slug": "luluca-nails-humanes"}]'><div class="lz-paso">Elige tu salón · cada uno tiene su propia agenda</div><div class="lz-salones"><button type="button" class="lz-locbtn lz-sal" data-k="fuen" data-slug="luluca-nails-fuenlabrada" aria-pressed="false"><span class="lz-sal-n">Fuenlabrada</span><span class="lz-sal-d">Calle Escocia 1, Fuenlabrada, Madrid</span></button><button type="button" class="lz-locbtn lz-sal on" data-k="huma" data-slug="luluca-nails-humanes" aria-pressed="true"><span class="lz-sal-n">Humanes de Madrid</span><span class="lz-sal-d">Avenida Campo Hermoso 44, Humanes de Madrid</span></button></div><div id="lz-w-fuen" class="lz-w" hidden></div><div id="lz-w-huma" class="lz-w" hidden></div></div>
+  <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en Humanes de Madrid</h2><p style="color:var(--muted)">La agenda del salón de Humanes de Madrid. Confirmación al momento y recordatorio automático.</p></div>
+  <div id="lz-book" class="lz-book" data-widget="https://app.lanzo.es/embed/widget.js" data-salon="luluca-nails-humanes"><div id="lz-w" class="lz-w"></div><p class="lz-otro">¿Te pilla mejor <a href="/fuenlabrada/#reservar">Fuenlabrada</a>? Reserva en su página: cada salón tiene su agenda.</p></div>
 </div></section>
 <footer id="contacto-foot"><div class="fw">
   <div>
@@ -113,46 +113,17 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     }).join('');
   }).catch(function(){});
 })();
-// ===== Reservas: el widget de Lanzo, uno por salón =====
+// ===== Reservas: el widget de Lanzo del salón de esta página =====
 // Decisión de Pablo (20-12-2026): la reserva es la de Lanzo (app.lanzo.es/embed/widget.js)
-// y no un widget propio. Así le llega a Luluca, sin tocar este repositorio, cada
-// mejora del producto: varios servicios en una visita, la política de cancelación,
-// «Añadir a mi calendario» y «Tu cita», los servicios «solo por WhatsApp», la
-// garantía con tarjeta... El widget propio que había aquí (v1-v3, oct-dic 2026) está
-// en el historial de git.
-//
-// El widget de Lanzo es de UN salón. Encima va el selector de los dos, con el diseño
-// de Luluca; el widget de cada salón se carga la primera vez que se elige y se
-// guarda, así que cambiar de uno a otro y volver no recarga nada.
+// y no un widget propio, así le llega a Luluca cada mejora del producto sin tocar este
+// repositorio (varios servicios, política de cancelación, «Tu cita», «solo por
+// WhatsApp», garantía...). El widget propio (v1-v3) está en el historial de git.
+// Uno por página y sin selector: cada página es de UN salón (ver widget_reserva).
 (function(){
-  var root=document.getElementById('lz-book'); if(!root) return;
-  var SALONES=[]; try{ SALONES=JSON.parse(root.dataset.salones||'[]'); }catch(e){}
-  var WIDGET=root.dataset.widget;
-  function porK(k){ return SALONES.filter(function(sa){return sa.k===k;})[0]; }
-  function montar(sa){
-    var box=document.getElementById('lz-w-'+sa.k); if(!box||box.dataset.montado) return;
-    box.dataset.montado='1';
-    var sc=document.createElement('script');
-    sc.src=WIDGET; sc.dataset.salon=sa.slug; sc.dataset.target='#lz-w-'+sa.k;
-    document.body.appendChild(sc);
-  }
-  function elegir(k){
-    var sa=porK(k); if(!sa) return;
-    root.querySelectorAll('.lz-sal').forEach(function(b){ b.classList.toggle('on', b.dataset.k===k); b.setAttribute('aria-pressed', b.dataset.k===k?'true':'false'); });
-    SALONES.forEach(function(o){ var bx=document.getElementById('lz-w-'+o.k); if(bx) bx.hidden=(o.k!==k); });
-    var av=document.getElementById('lz-salaviso'); if(av) av.hidden=true;
-    montar(sa);
-    if(typeof window.setLocale==='function'){ try{ window.setLocale(k); }catch(e){} }
-  }
-  root.addEventListener('click', function(ev){
-    var b=ev.target.closest && ev.target.closest('.lz-sal'); if(b){ ev.preventDefault(); elegir(b.dataset.k); }
-  });
-  // `lzGoto('huma')` de los botones «Reservar en …» de la portada sigue funcionando.
-  window.__lzSwitch=function(slug){ var sa=SALONES.filter(function(o){return o.slug===slug;})[0]; if(sa) elegir(sa.k); };
-  // SIN SALÓN NO SE CARGA NADA, Y ES A PROPÓSITO (como antes): quien no se fija reserva
-  // en el salón equivocado. En la portada se elige a mano; en la página de un salón
-  // viene elegido.
-  if(root.dataset.inicial) elegir(root.dataset.inicial);
+  var root=document.getElementById('lz-book'); if(!root||!root.dataset.salon) return;
+  var sc=document.createElement('script');
+  sc.src=root.dataset.widget; sc.dataset.salon=root.dataset.salon; sc.dataset.target='#lz-w';
+  document.body.appendChild(sc);
 })();
 </script>
 </body>

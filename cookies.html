@@ -107,46 +107,17 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     }).join('');
   }).catch(function(){});
 })();
-// ===== Reservas: el widget de Lanzo, uno por salón =====
+// ===== Reservas: el widget de Lanzo del salón de esta página =====
 // Decisión de Pablo (20-12-2026): la reserva es la de Lanzo (app.lanzo.es/embed/widget.js)
-// y no un widget propio. Así le llega a Luluca, sin tocar este repositorio, cada
-// mejora del producto: varios servicios en una visita, la política de cancelación,
-// «Añadir a mi calendario» y «Tu cita», los servicios «solo por WhatsApp», la
-// garantía con tarjeta... El widget propio que había aquí (v1-v3, oct-dic 2026) está
-// en el historial de git.
-//
-// El widget de Lanzo es de UN salón. Encima va el selector de los dos, con el diseño
-// de Luluca; el widget de cada salón se carga la primera vez que se elige y se
-// guarda, así que cambiar de uno a otro y volver no recarga nada.
+// y no un widget propio, así le llega a Luluca cada mejora del producto sin tocar este
+// repositorio (varios servicios, política de cancelación, «Tu cita», «solo por
+// WhatsApp», garantía...). El widget propio (v1-v3) está en el historial de git.
+// Uno por página y sin selector: cada página es de UN salón (ver widget_reserva).
 (function(){
-  var root=document.getElementById('lz-book'); if(!root) return;
-  var SALONES=[]; try{ SALONES=JSON.parse(root.dataset.salones||'[]'); }catch(e){}
-  var WIDGET=root.dataset.widget;
-  function porK(k){ return SALONES.filter(function(sa){return sa.k===k;})[0]; }
-  function montar(sa){
-    var box=document.getElementById('lz-w-'+sa.k); if(!box||box.dataset.montado) return;
-    box.dataset.montado='1';
-    var sc=document.createElement('script');
-    sc.src=WIDGET; sc.dataset.salon=sa.slug; sc.dataset.target='#lz-w-'+sa.k;
-    document.body.appendChild(sc);
-  }
-  function elegir(k){
-    var sa=porK(k); if(!sa) return;
-    root.querySelectorAll('.lz-sal').forEach(function(b){ b.classList.toggle('on', b.dataset.k===k); b.setAttribute('aria-pressed', b.dataset.k===k?'true':'false'); });
-    SALONES.forEach(function(o){ var bx=document.getElementById('lz-w-'+o.k); if(bx) bx.hidden=(o.k!==k); });
-    var av=document.getElementById('lz-salaviso'); if(av) av.hidden=true;
-    montar(sa);
-    if(typeof window.setLocale==='function'){ try{ window.setLocale(k); }catch(e){} }
-  }
-  root.addEventListener('click', function(ev){
-    var b=ev.target.closest && ev.target.closest('.lz-sal'); if(b){ ev.preventDefault(); elegir(b.dataset.k); }
-  });
-  // `lzGoto('huma')` de los botones «Reservar en …» de la portada sigue funcionando.
-  window.__lzSwitch=function(slug){ var sa=SALONES.filter(function(o){return o.slug===slug;})[0]; if(sa) elegir(sa.k); };
-  // SIN SALÓN NO SE CARGA NADA, Y ES A PROPÓSITO (como antes): quien no se fija reserva
-  // en el salón equivocado. En la portada se elige a mano; en la página de un salón
-  // viene elegido.
-  if(root.dataset.inicial) elegir(root.dataset.inicial);
+  var root=document.getElementById('lz-book'); if(!root||!root.dataset.salon) return;
+  var sc=document.createElement('script');
+  sc.src=root.dataset.widget; sc.dataset.salon=root.dataset.salon; sc.dataset.target='#lz-w';
+  document.body.appendChild(sc);
 })();
 </script>
 </body>
