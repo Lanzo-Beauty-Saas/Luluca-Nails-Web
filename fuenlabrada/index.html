@@ -41,7 +41,7 @@
       <div class="contact-row"><b>Dirección:</b>&nbsp;Calle Escocia 1, Fuenlabrada, Madrid (28942)</div>
       <div class="contact-row"><b>Horario:</b>&nbsp;L-V 09:00–20:00 · S 09:00–14:00</div>
       <div class="contact-row"><b>Teléfono:</b>&nbsp;<a href="tel:+34690062762">+34 690 06 27 62</a></div>
-      <div class="contact-row"><b>En Google:</b>&nbsp;<span data-rev-score="fuen">4,6</span>★ · <span data-rev-count="fuen">136</span> reseñas · <a href="https://www.google.com/maps/search/Luluca+Nails+Calle+Escocia+1+Fuenlabrada" target="_blank" rel="noopener">leerlas</a></div>
+      <div class="contact-row"><b>En Google:</b>&nbsp;<span><span data-rev-score="fuen">4,6</span>★ · <span data-rev-count="fuen">136</span> reseñas · <a href="https://www.google.com/maps/search/Luluca+Nails+Calle+Escocia+1+Fuenlabrada" target="_blank" rel="noopener">leerlas</a></span></div>
       <div class="contact-actions">
         <a href="https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails" target="_blank" rel="noopener" class="btn btn-wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 0 1-13.6 7.7L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg> WhatsApp</a>
         <a href="tel:+34690062762" class="btn btn-ghost">Llamar</a>
@@ -57,7 +57,7 @@
 </div></section>
 <section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
   <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en Fuenlabrada</h2><p style="color:var(--muted)">La agenda de este salón ya viene elegida. Confirmación al momento y recordatorio automático.</p></div>
-  <div class="cal" id="lz-book" data-api="https://api.lanzo.es/api/public" data-wa="https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails" data-slug="luluca-nails-fuenlabrada" data-wa="https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails" data-salones='[{"k": "fuen", "nombre": "Fuenlabrada", "dir": "Calle Escocia 1, Fuenlabrada, Madrid", "slug": "luluca-nails-fuenlabrada", "wa": "https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails"}, {"k": "huma", "nombre": "Humanes de Madrid", "dir": "Avenida Campo Hermoso 44, Humanes de Madrid", "slug": "luluca-nails-humanes", "wa": "https://wa.me/34624110886?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails%20Humanes"}]' style="border-top:4px solid var(--gold-2)"><span class="cal-badge">Reservas · Lanzo</span><div class="lz-status" style="color:var(--muted);font-size:14px;padding:20px 0;text-align:center">Cargando el calendario de reservas…</div></div>
+  <div class="cal" id="lz-book" data-api="https://api.lanzo.es/api/public" data-wa="https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails" data-slug="luluca-nails-fuenlabrada" data-wa="https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails" data-salones='[{"k": "fuen", "nombre": "Fuenlabrada", "dir": "Calle Escocia 1, Fuenlabrada, Madrid", "slug": "luluca-nails-fuenlabrada", "wa": "https://wa.me/34690062762?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails", "tel": "+34690062762", "telVer": "+34 690 06 27 62"}, {"k": "huma", "nombre": "Humanes de Madrid", "dir": "Avenida Campo Hermoso 44, Humanes de Madrid", "slug": "luluca-nails-humanes", "wa": "https://wa.me/34624110886?text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Luluca%20Nails%20Humanes", "tel": "+34624110886", "telVer": "+34 624 11 08 86"}]' style="border-top:4px solid var(--gold-2)"><span class="cal-badge">Reservas · Lanzo</span><div class="lz-status" style="color:var(--muted);font-size:14px;padding:20px 0;text-align:center">Cargando el calendario de reservas…</div></div>
 </div></section>
 <section class="sec-pad" style="padding-top:30px"><div class="wrap" style="max-width:860px;text-align:center">
   <p style="color:var(--muted)">También estamos en <a href="/humanes-de-madrid/"><b>Humanes de Madrid</b></a> (Avenida Campo Hermoso 44, Humanes de Madrid), con su propia agenda.</p>
@@ -230,6 +230,10 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
    '.lz-sal{flex:1 1 190px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:13px 14px;border:2px solid #d8d5cc;border-radius:12px;background:#fff;font:inherit;color:var(--forest);cursor:pointer}',
    '.lz-sal.on{background:var(--forest);color:#fff;border-color:var(--forest)}',
    '.lz-sal-n{font-size:16px;font-weight:700;line-height:1.2}',
+   '.lz-srv-wa{color:#1f8f4e;font-weight:600}',
+   '.lz-solowa{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:12px;padding:14px 16px;border-radius:12px;background:#eef6f0;border:1px solid #cfe5d6;color:var(--forest);font-size:14.5px;line-height:1.4}',
+   '.lz-solowa span{color:var(--muted);font-size:13.5px}',
+   '.lz-solowa small{color:var(--muted);font-size:13px}',
    '.lz-sal-d{font-size:12.5px;font-weight:500;line-height:1.3;color:var(--muted)}',
    '.lz-sal.on .lz-sal-d{color:#cfddd0}',
    '.lz-sub{color:var(--muted);font-size:13.5px;line-height:1.4;margin:-4px 0 9px}',
@@ -307,7 +311,7 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
      '<button type="button" id="lz-abre" class="lz-abre" aria-expanded="false" aria-controls="lz-panel"><span id="lz-abre-txt">Elige tu servicio…</span><span class="lz-abre-ch" aria-hidden="true">▾</span></button>'+
      '<div id="lz-panel" class="lz-panel" hidden>'+
      '<div class="lz-search-wrap"><input id="lz-q" class="lz-search" type="search" placeholder="Buscar servicio…" aria-label="Buscar servicio" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="lz-qclear" class="lz-qclear" aria-label="Borrar la búsqueda" hidden>×</button></div>'+
-     '<div id="lz-carta"><div class="lz-msg">Cargando servicios…</div></div></div></div>'+
+     '<div id="lz-carta"><div class="lz-msg">Cargando servicios…</div></div></div><div id="lz-solowa" hidden></div></div>'+
      '<div id="lz-step-date" hidden><label>3 · Elige fecha y hora</label><div id="lz-cal"></div><div id="lz-hint" class="lz-hint"></div></div>'+
      '<div id="lz-step-time" hidden><div id="lz-period" class="lz-chips"></div><div id="lz-times"></div></div>'+
      '<div id="lz-step-emp" hidden><label id="lz-emp-label">Elige profesional</label><div id="lz-emps"></div></div>'+
@@ -377,7 +381,29 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     var sel=(st.service&&st.service.id===sv.id)?' sel':'';
     return '<button type="button" class="lz-srv'+sel+'" data-s="'+sv.id+'">'+
            '<span class="lz-srv-n">'+esc(sv.name)+'</span>'+
-           '<span class="lz-srv-m">'+(sv.durationMin||0)+' min · '+eur(sv.priceEur)+'</span></button>';
+           '<span class="lz-srv-m">'+(sv.durationMin||0)+' min · '+eur(sv.priceEur)+
+           (sv.reservaSoloTelefono?' · <b class="lz-srv-wa">por WhatsApp</b>':'')+'</span></button>';
+  }
+
+  // «SOLO POR WHATSAPP». La dueña lo marca en Lanzo en la ficha del servicio
+  // (`reservaSoloTelefono`): sigue en la carta con su precio, pero la agenda no lo
+  // da online —el servidor responde 409 SOLO_TELEFONO—. Antes este widget no lo
+  // sabía: lo ofrecía como cualquier otro, la clienta elegía día y le salía «No se
+  // pudo cargar la disponibilidad». Era un callejón sin salida en las extensiones,
+  // lo más caro de la carta. Ahora, en vez del calendario, WhatsApp con el servicio
+  // ya escrito, y el teléfono debajo. Es lo mismo que hace el widget de Lanzo.
+  function sedeActual(){ return SALONES.filter(function(sa){return sa.slug===SLUG;})[0]||{}; }
+  function pintarSoloWhatsapp(sv){
+    var box=g('lz-solowa'); if(!box) return;
+    if(!sv||!sv.reservaSoloTelefono){ box.hidden=true; box.innerHTML=''; return; }
+    var sa=sedeActual(), num=((sa.wa||WA||'').split('wa.me/')[1]||'').split('?')[0];
+    var txt='Hola, quiero pedir cita para «'+sv.name+'» en Luluca Nails '+(sa.nombre||'');
+    var wa=(num&&!isNaN(num))?'https://wa.me/'+num+'?text='+encodeURIComponent(txt):(sa.wa||WA);
+    box.innerHTML='<div class="lz-solowa"><b>Este servicio lo damos con cita previa: escríbenos y lo vemos.</b>'+
+      '<span>Así te decimos cuánto tiempo necesitas y te buscamos el hueco.</span>'+
+      '<a class="btn btn-wa" href="'+wa+'" target="_blank" rel="noopener">Escribir por WhatsApp</a>'+
+      (sa.tel?'<small>o llama al <a href="tel:'+sa.tel+'">'+esc(sa.telVer||sa.tel)+'</a></small>':'')+'</div>';
+    box.hidden=false;
   }
 
   function renderCarta(){
@@ -422,6 +448,9 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     // Se cierra al elegir: asi el calendario vuelve a quedar pegado debajo.
     pintarTrigger();
     cerrarPanel();
+    pintarSoloWhatsapp(st.service);
+    if(st.service&&st.service.reservaSoloTelefono){ hide('date'); hide('time'); return; }
+    show('date');
     // Si ya habia dia elegido, el flujo se recupera solo y salen las horas.
     if(st.date) loadTimes(st.date); else hide('time');
   }

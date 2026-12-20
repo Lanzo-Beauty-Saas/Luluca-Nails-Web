@@ -313,7 +313,7 @@ def tira_guias(actual="", sede=None):
 def widget_reserva(sede=None):
     """El widget de reservas. Con `sede`, llega con ese salón ya elegido (la
     clienta puede cambiarlo); sin ella, pide elegir, como siempre."""
-    salones = json.dumps([{"k":k,"nombre":s["localidad"],"dir":s["dir"],"slug":s["slug"],"wa":s["wa"]}
+    salones = json.dumps([{"k":k,"nombre":s["localidad"],"dir":s["dir"],"slug":s["slug"],"wa":s["wa"],"tel":s["tel"],"telVer":s["tel_ver"]}
                           for k,s in SEDES.items()], ensure_ascii=False).replace("'", "&#39;")
     pre = (' data-slug="%s" data-wa="%s"' % (SEDES[sede]["slug"], SEDES[sede]["wa"])) if sede else ""
     return (f'<div class="cal" id="lz-book" data-api="https://api.lanzo.es/api/public" data-wa="{CLIENT["whatsapp"]}"{pre} '
@@ -481,6 +481,10 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
    '.lz-sal{flex:1 1 190px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:13px 14px;border:2px solid #d8d5cc;border-radius:12px;background:#fff;font:inherit;color:var(--forest);cursor:pointer}',
    '.lz-sal.on{background:var(--forest);color:#fff;border-color:var(--forest)}',
    '.lz-sal-n{font-size:16px;font-weight:700;line-height:1.2}',
+   '.lz-srv-wa{color:#1f8f4e;font-weight:600}',
+   '.lz-solowa{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:12px;padding:14px 16px;border-radius:12px;background:#eef6f0;border:1px solid #cfe5d6;color:var(--forest);font-size:14.5px;line-height:1.4}',
+   '.lz-solowa span{color:var(--muted);font-size:13.5px}',
+   '.lz-solowa small{color:var(--muted);font-size:13px}',
    '.lz-sal-d{font-size:12.5px;font-weight:500;line-height:1.3;color:var(--muted)}',
    '.lz-sal.on .lz-sal-d{color:#cfddd0}',
    '.lz-sub{color:var(--muted);font-size:13.5px;line-height:1.4;margin:-4px 0 9px}',
@@ -558,7 +562,7 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
      '<button type="button" id="lz-abre" class="lz-abre" aria-expanded="false" aria-controls="lz-panel"><span id="lz-abre-txt">Elige tu servicio…</span><span class="lz-abre-ch" aria-hidden="true">▾</span></button>'+
      '<div id="lz-panel" class="lz-panel" hidden>'+
      '<div class="lz-search-wrap"><input id="lz-q" class="lz-search" type="search" placeholder="Buscar servicio…" aria-label="Buscar servicio" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="lz-qclear" class="lz-qclear" aria-label="Borrar la búsqueda" hidden>×</button></div>'+
-     '<div id="lz-carta"><div class="lz-msg">Cargando servicios…</div></div></div></div>'+
+     '<div id="lz-carta"><div class="lz-msg">Cargando servicios…</div></div></div><div id="lz-solowa" hidden></div></div>'+
      '<div id="lz-step-date" hidden><label>3 · Elige fecha y hora</label><div id="lz-cal"></div><div id="lz-hint" class="lz-hint"></div></div>'+
      '<div id="lz-step-time" hidden><div id="lz-period" class="lz-chips"></div><div id="lz-times"></div></div>'+
      '<div id="lz-step-emp" hidden><label id="lz-emp-label">Elige profesional</label><div id="lz-emps"></div></div>'+
@@ -628,7 +632,29 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     var sel=(st.service&&st.service.id===sv.id)?' sel':'';
     return '<button type="button" class="lz-srv'+sel+'" data-s="'+sv.id+'">'+
            '<span class="lz-srv-n">'+esc(sv.name)+'</span>'+
-           '<span class="lz-srv-m">'+(sv.durationMin||0)+' min · '+eur(sv.priceEur)+'</span></button>';
+           '<span class="lz-srv-m">'+(sv.durationMin||0)+' min · '+eur(sv.priceEur)+
+           (sv.reservaSoloTelefono?' · <b class="lz-srv-wa">por WhatsApp</b>':'')+'</span></button>';
+  }
+
+  // «SOLO POR WHATSAPP». La dueña lo marca en Lanzo en la ficha del servicio
+  // (`reservaSoloTelefono`): sigue en la carta con su precio, pero la agenda no lo
+  // da online —el servidor responde 409 SOLO_TELEFONO—. Antes este widget no lo
+  // sabía: lo ofrecía como cualquier otro, la clienta elegía día y le salía «No se
+  // pudo cargar la disponibilidad». Era un callejón sin salida en las extensiones,
+  // lo más caro de la carta. Ahora, en vez del calendario, WhatsApp con el servicio
+  // ya escrito, y el teléfono debajo. Es lo mismo que hace el widget de Lanzo.
+  function sedeActual(){ return SALONES.filter(function(sa){return sa.slug===SLUG;})[0]||{}; }
+  function pintarSoloWhatsapp(sv){
+    var box=g('lz-solowa'); if(!box) return;
+    if(!sv||!sv.reservaSoloTelefono){ box.hidden=true; box.innerHTML=''; return; }
+    var sa=sedeActual(), num=((sa.wa||WA||'').split('wa.me/')[1]||'').split('?')[0];
+    var txt='Hola, quiero pedir cita para «'+sv.name+'» en Luluca Nails '+(sa.nombre||'');
+    var wa=(num&&!isNaN(num))?'https://wa.me/'+num+'?text='+encodeURIComponent(txt):(sa.wa||WA);
+    box.innerHTML='<div class="lz-solowa"><b>Este servicio lo damos con cita previa: escríbenos y lo vemos.</b>'+
+      '<span>Así te decimos cuánto tiempo necesitas y te buscamos el hueco.</span>'+
+      '<a class="btn btn-wa" href="'+wa+'" target="_blank" rel="noopener">Escribir por WhatsApp</a>'+
+      (sa.tel?'<small>o llama al <a href="tel:'+sa.tel+'">'+esc(sa.telVer||sa.tel)+'</a></small>':'')+'</div>';
+    box.hidden=false;
   }
 
   function renderCarta(){
@@ -673,6 +699,9 @@ function closeLb(e){document.getElementById('lb').classList.remove('on');}
     // Se cierra al elegir: asi el calendario vuelve a quedar pegado debajo.
     pintarTrigger();
     cerrarPanel();
+    pintarSoloWhatsapp(st.service);
+    if(st.service&&st.service.reservaSoloTelefono){ hide('date'); hide('time'); return; }
+    show('date');
     // Si ya habia dia elegido, el flujo se recupera solo y salen las horas.
     if(st.date) loadTimes(st.date); else hide('time');
   }
@@ -1226,7 +1255,7 @@ def build_sede(k):
       <div class="contact-row"><b>Dirección:</b>&nbsp;{s['dir']} ({s['cp']})</div>
       <div class="contact-row"><b>Horario:</b>&nbsp;{s['horario']}</div>
       <div class="contact-row"><b>Teléfono:</b>&nbsp;<a href="tel:{s['tel']}">{s['tel_ver']}</a></div>
-      <div class="contact-row"><b>En Google:</b>&nbsp;<span data-rev-score="{k}">{_num(rev['rating'])}</span>★ · <span data-rev-count="{k}">{rev['count']}</span> reseñas · <a href="{s['resenas_google']}" target="_blank" rel="noopener">leerlas</a></div>
+      <div class="contact-row"><b>En Google:</b>&nbsp;<span><span data-rev-score="{k}">{_num(rev['rating'])}</span>★ · <span data-rev-count="{k}">{rev['count']}</span> reseñas · <a href="{s['resenas_google']}" target="_blank" rel="noopener">leerlas</a></span></div>
       <div class="contact-actions">
         <a href="{s['wa']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a>
         <a href="tel:{s['tel']}" class="btn btn-ghost">Llamar</a>
