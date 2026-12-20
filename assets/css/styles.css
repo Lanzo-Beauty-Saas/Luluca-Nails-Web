@@ -291,3 +291,14 @@ details.cat2[open] .chev{transform:rotate(180deg)}
 .g-faq summary::after{content:'+';color:var(--gold);font-size:21px;line-height:1;flex:0 0 auto}
 .g-faq[open] summary::after{content:'\2013'}
 .g-faq p{color:var(--muted);font-size:15.5px;line-height:1.72;padding:0 0 16px;margin:0}
+
+/* ===== Reservas: selector de salón encima del widget de Lanzo (20-12-2026) ===== */
+.lz-book{max-width:720px;margin:0 auto;text-align:left}
+.lz-paso{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--forest);font-weight:700;margin:0 0 9px}
+.lz-salones{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lz-sal{flex:1 1 190px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:13px 14px;border:2px solid #d8d5cc;border-radius:12px;background:#fff;font:inherit;color:var(--forest);cursor:pointer}
+.lz-sal.on{background:var(--forest);color:#fff;border-color:var(--forest)}
+.lz-sal-n{font-size:16px;font-weight:700;line-height:1.2}
+.lz-sal-d{font-size:12.5px;font-weight:500;line-height:1.3;color:var(--muted)}
+.lz-sal.on .lz-sal-d{color:#cfddd0}
+.lz-pick{padding:14px 16px;border-radius:12px;background:#fff;border:1px dashed #d8d5cc;color:var(--muted);font-size:14.5px}
