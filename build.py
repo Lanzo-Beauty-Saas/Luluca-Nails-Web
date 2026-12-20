@@ -137,28 +137,27 @@ SEDES = {
     "mapa_embed": "https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed",
     "resenas_google": "https://www.google.com/maps/search/Luluca+Nails+Avenida+Campo+Hermoso+44+Humanes",
     "pill": "Recién abierto",
-    "presentacion": "Nuestro segundo salón, en el barrio de Campohermoso. La carta de Luluca de siempre, con algo que solo hacemos aquí: lifting de pestañas y manicura completa para hombre. Agenda propia y Andrea al frente.",
-    # Texto propio de Humanes (20-12-2026). Sale de lo que se puede comprobar:
-    # su carta en Lanzo, el mapa (OpenStreetMap: colegio, estación, a pie) y lo
-    # que repiten sus 20 reseñas de Google. PENDIENTE de que Andrea lo revise.
+    "presentacion": "Nuestro segundo salón, abierto en agosto de 2026 en el barrio de Campohermoso. La carta de Luluca de siempre, con agenda propia, acceso a aparcamiento y Andrea al frente.",
+    # Texto propio de Humanes (20-12-2026): su carta en Lanzo, el mapa
+    # (OpenStreetMap: colegio, estación, a pie), sus reseñas de Google y las
+    # respuestas de Andrea del 20-12 (apertura en agosto, bebidas incluidas
+    # siempre, acceso a aparcamiento, que se la nombre).
     "sobre": [
       ("Cómo es el salón de Humanes",
-       "<p>Es nuestro salón más nuevo, y en pocos meses ha juntado 20 reseñas en Google, todas de cinco estrellas. Lo que más repiten: el trato cercano, la puntualidad, que todo está limpio y ordenado, y la calidad de los materiales.</p>"
-       "<p>Al frente está Andrea. Y hay un detalle que sale en varias reseñas: al llegar te ofrecemos algo de beber mientras te atendemos, sea agua, café, té o una infusión.</p>"),
+       "<p>Lo abrimos en agosto de 2026 en la avenida del Campo Hermoso, y en estos meses ha juntado 20 reseñas en Google, todas de cinco estrellas. Lo que más repiten: el trato cercano, la puntualidad, que todo está limpio y ordenado, y la calidad de los materiales.</p>"
+       "<p>Al frente está Andrea. Y algo que hacemos siempre: al llegar te ofrecemos algo de beber, incluido en el servicio.</p>"),
       ("Cómo llegar",
-       "<p>Estamos en el barrio de Campohermoso, en la avenida del Campo Hermoso 44, a un paso del colegio Pedro Brimonis y del Ahorramás. Si vienes en Cercanías, la estación de Humanes (línea C-5) está a unos 12 minutos andando.</p>"
+       "<p>Estamos en el barrio de Campohermoso, en la avenida del Campo Hermoso 44, a un paso del colegio Pedro Brimonis y del Ahorramás. Si vienes en coche, el local tiene acceso a aparcamiento. Si vienes en Cercanías, la estación de Humanes (línea C-5) está a unos 12 minutos andando.</p>"
        "<p>Abrimos de lunes a viernes de 10:00 a 20:30 y los sábados de 10:00 a 15:00, así que puedes venir a la salida del trabajo o el sábado por la mañana.</p>"),
-      ("Lo que solo hacemos en Humanes",
-       "<p>La carta es la de Luluca, la misma de Fuenlabrada, con tres servicios que solo encontrarás aquí:</p>"
-       "<ul><li><b>Lifting de pestañas</b>, solo (30 €) o con tinte (37 €).</li>"
-       "<li><b>Manicura completa para hombre</b> (20,90 €).</li>"
-       "<li><b>Retirada de acrílico con manicura básica</b> (18,90 €), para volver a tu uña natural.</li></ul>"),
+      ("Qué puedes hacerte",
+       "<p>La carta completa de Luluca: manicura semipermanente, uñas de gel y acrílico, nivelación, pedicura Deluxe Spa, nail art, cejas con hilo, laminado y lifting de pestañas, extensiones de pestañas y gemas dentales. También manicura completa para hombre.</p>"),
     ],
     "faq": [
       ("¿Dónde está Luluca Nails en Humanes?","En la avenida del Campo Hermoso 44 (28970 Humanes de Madrid), en el barrio de Campohermoso, cerca del colegio Pedro Brimonis."),
+      ("¿Hay aparcamiento?","Sí, el local tiene acceso a aparcamiento."),
       ("¿Se puede ir en Cercanías?","Sí. La estación de Humanes, final de la línea C-5, está a unos 12 minutos andando del salón."),
       ("¿Qué horario tiene?","De lunes a viernes de 10:00 a 20:30 y los sábados de 10:00 a 15:00."),
-      ("¿Hacéis lifting de pestañas?","Sí, en Humanes: lifting de pestañas por 30 € o con tinte por 37 €. En el salón de Fuenlabrada no lo hacemos."),
+      ("¿Hacéis lifting de pestañas?","Sí: lifting de pestañas por 30 € o con tinte por 37 €, y lo puedes reservar online en esta página."),
       ("¿Y si no puedo ir a mi cita?","Puedes anularla desde el enlace de tu recordatorio. Te pedimos que nos avises con al menos 24 horas de antelación."),
     ],
     "texto_propio": False,
@@ -585,13 +584,12 @@ def build_servicios():
 GUIAS = [
   {
     "slug":"manicura-semipermanente.html", "id":"manicura-semipermanente",
-    "extra_sede":{
-      "huma":("En el salón de Humanes",
-              "<p>En Humanes tenemos además la <b>retirada de semipermanente con manicura básica y cutículas</b> (12,90 €), para cuando quieres dejar la uña al natural pero bien arreglada, y la <b>manicura completa para hombre</b> (20,90 €).</p>"),
-    },
+    # Tres servicios que hacen los dos salones pero que solo están en la carta
+    # online de Humanes (20-12-2026): en Fuenlabrada se piden por WhatsApp.
     "precios_sede":{
-      "huma":[("Retirar semi + manicura básica con cutículas","Solo en Humanes · 30 min","12,90 €"),
-              ("Manicura completa hombres","Solo en Humanes · 60 min","20,90 €")],
+      "huma":[("Retirar semi + manicura básica con cutículas","· 30 min","12,90 €"),
+              ("Manicura completa hombres","· 60 min","20,90 €")],
+      "fuen":[("Manicura completa hombres","Pídelo por WhatsApp · 60 min","20,90 €")],
     },
     "nav":"Manicura semipermanente",
     "title":"Manicura semipermanente en Fuenlabrada y Humanes | Luluca Nails",
@@ -629,12 +627,9 @@ GUIAS = [
   },
   {
     "slug":"unas-de-gel-y-acrilico.html", "id":"unas-de-gel-y-acrilico",
-    "extra_sede":{
-      "huma":("En el salón de Humanes",
-              "<p>Si quieres dejar el acrílico, en Humanes hacemos la <b>retirada de acrílico con manicura básica</b> (18,90 €): quitamos el material con cuidado y te dejamos la uña natural limpia y arreglada, sin esmaltar.</p>"),
-    },
     "precios_sede":{
-      "huma":[("Retirar acrílico + manicura básica","Solo en Humanes · 60 min","18,90 €")],
+      "huma":[("Retirar acrílico + manicura básica","Para volver a tu uña natural · 60 min","18,90 €")],
+      "fuen":[("Retirar acrílico + manicura básica","Pídelo por WhatsApp · 60 min","18,90 €")],
     },
     "nav":"Uñas de gel y acrílico",
     "title":"Uñas de gel y acrílico en Fuenlabrada y Humanes | Luluca Nails",
@@ -716,7 +711,7 @@ GUIAS = [
     "dura_sede":{"huma":"15 a 90 min"},
     "cuerpo":[
       ("Qué pedicura te toca",
-       "<p>Depende de lo que busques. Si solo quieres los pies arreglados, <b>cortar y limar con cinco minutos de masaje</b> son 15 minutos. Si quieres color, el esmaltado en pies se hace con esmalte <b>tradicional</b> o <b>semipermanente</b>. Y si quieres el tratamiento entero, la <b>pedicura Deluxe Spa</b> es la más completa de la carta: se puede hacer sin esmaltar, con esmalte tradicional o con semipermanente.</p>"
+       "<p>Depende de lo que busques. Si solo quieres los pies arreglados, <b>cortar y limar con cinco minutos de masaje</b> son 15 minutos. Si quieres color, el esmaltado en pies se hace con esmalte <b>tradicional</b> o <b>semipermanente</b>. Y si quieres el tratamiento entero, la <b>pedicura Deluxe Spa</b> es la más completa de la carta: lleva un <b>tratamiento jelly con colágeno</b>, exfoliación, hidratación y rebajar durezas, y termina sin esmaltar, con esmalte tradicional o con semipermanente.</p>"
        "<p>¿Quieres manos y pies a la vez? Tenemos un <b>combo exprés de semipermanente en manos y pies</b> en una sola cita de una hora.</p>"),
       ("Si vienes con los pies pintados",
        "<p>No pasa nada: la carta tiene la retirada del semipermanente de pies, sola o junto con el esmalte nuevo. Elige en la reserva la opción que la incluye y así te guardamos el tiempo que hace falta.</p>"
@@ -738,6 +733,7 @@ GUIAS = [
       ("Uñas acrílicas dedos grandes pies","· 30 min","10 €"),
     ],
     "faq":[
+      ("¿Qué incluye la pedicura Deluxe Spa?","Un tratamiento jelly con colágeno, exfoliación, hidratación y rebajar durezas. Según la que elijas, terminamos sin esmaltar, con esmalte tradicional o con semipermanente."),
       ("¿Tengo que venir con las uñas de los pies limpias?","No. Si llevas semipermanente, reserva la opción con retirada y te lo quitamos en la misma cita."),
       ("¿Semipermanente o tradicional en los pies?","El semipermanente sale seco y aguanta mucho más; el tradicional es más rápido de cambiar. Si no sabes cuál, pregúntanos al llegar."),
       ("¿Puedo hacerme manos y pies a la vez?","Sí: el combo exprés de semipermanente en manos y pies es una sola cita de una hora."),
@@ -749,7 +745,7 @@ GUIAS = [
     "nav":"Cejas y pestañas",
     "desc":"Cejas con hilo desde 10,50 €, laminado de cejas y pestañas y extensiones pelo a pelo, efecto rímel y 2D-3D en Luluca Nails. Reserva online.",
     "eyebrow":"Cejas y pestañas",
-    "intro":"Depilación con hilo, laminado de cejas y pestañas, y extensiones de pestañas pelo a pelo, efecto rímel o 2D-3D, con sus rellenos.",
+    "intro":"Depilación con hilo, laminado de cejas y pestañas, lifting, y extensiones de pestañas pelo a pelo, efecto rímel o 2D-3D, con sus rellenos.",
     "desde":"10,50 €", "dura":"15 min (cejas con hilo)", "aguanta":"Según el servicio",
     "cuerpo":[
       ("Cejas con hilo",
@@ -759,11 +755,10 @@ GUIAS = [
       ("Extensiones de pestañas",
        "<p>Tres estilos, de más natural a más intenso: <b>pelo a pelo</b>, <b>efecto rímel</b> y <b>2D-3D</b>. La primera puesta son unas dos horas. Para mantenerlas hacemos <b>rellenos</b>, que llevan menos tiempo y cuestan menos que empezar de cero.</p>"
        "<p>Si alguna vez has tenido reacción a un tinte o a un pegamento cosmético, dínoslo antes de la cita.</p>"),
+      ("Lifting de pestañas",
+       "<p>El lifting riza tu pestaña natural desde la raíz, sin extensiones. Se hace solo o con tinte, para que la pestaña se vea más oscura.</p>"),
     ],
-    "extra_sede":{
-      "huma":("Lifting de pestañas, en Humanes",
-              "<p>En el salón de Humanes hacemos además <b>lifting de pestañas</b>: riza tu pestaña natural desde la raíz, sin extensiones. Solo o con tinte.</p>"),
-    },
+
     "precios":[
       ("Depilación con hilo cejas","· 15 min","10,50 €"),
       ("Combo cejas y labio","Con hilo · 30 min","17 €"),
@@ -778,8 +773,10 @@ GUIAS = [
       ("Relleno 2D-3D","· 90 min","45 €"),
     ],
     "precios_sede":{
-      "huma":[("Lifting de pestañas","Solo en Humanes · 45 min","30 €"),
-              ("Lifting de pestañas + tinte","Solo en Humanes · 60 min","37 €")],
+      "huma":[("Lifting de pestañas","· 45 min","30 €"),
+              ("Lifting de pestañas + tinte","· 60 min","37 €")],
+      "fuen":[("Lifting de pestañas","Pídelo por WhatsApp · 45 min","30 €"),
+              ("Lifting de pestañas + tinte","Pídelo por WhatsApp · 60 min","37 €")],
     },
     "faq":[
       ("¿La depilación con hilo duele?","Se nota un pellizco rápido, parecido a la pinza, pero es muy precisa y no usa cera caliente."),
@@ -802,7 +799,7 @@ GUIAS = [
       ("Cómo es la cita",
        "<p>Media hora. Eliges la gema y el diente, la colocamos y sales con ella puesta. Te contamos en el momento cómo cuidarla los primeros días.</p>"),
       ("Cuánto dura",
-       "<p>Depende de lo que comas y de cómo te cepilles: con cuidado, aguanta bastante tiempo. Si un día te cansas de ella, pregúntanos cómo retirarla.</p>"),
+       "<p>Depende mucho del cuidado de cada persona: de lo que comas y de cómo te cepilles. Y si un día quieres quitarla, la retira el odontólogo, no el salón.</p>"),
     ],
     "precios":[
       ("Gema dental","· 30 min","30 €"),
@@ -810,7 +807,8 @@ GUIAS = [
     ],
     "faq":[
       ("¿Duele ponerse una gema dental?","No. La gema se pega sobre el diente, no se agujerea ni se lima."),
-      ("¿Se puede quitar?","Sí, la gema va pegada por fuera del diente. Pregúntanos cómo cuando quieras retirarla."),
+      ("¿Se puede quitar?","Sí, pero la retira el odontólogo, no el salón."),
+      ("¿Cuánto dura una gema dental?","Depende mucho del cuidado de cada persona: de lo que comas y de cómo te cepilles."),
       ("¿Cuánto tarda?","Media hora, y sales con la gema puesta."),
       ("¿Puedo reservar sin llamar?","Sí. Eliges servicio y hora en la agenda de esta página y la cita queda confirmada al momento, con recordatorio automático."),
     ],
