@@ -75,7 +75,7 @@ G_SVG = '<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#4285F4" d=
 # comprobaron a mano en las fichas el 8-10-2026, hasta que la Action tire sola.
 # Comprobadas a mano en las dos fichas de Google el 18-12-2026 (la Action sigue sin secreto).
 REVIEWS_FUEN = {"rating": 4.6, "count": 136}
-REVIEWS_HUMA = {"rating": 4.9, "count": 19}
+REVIEWS_HUMA = {"rating": 5.0, "count": 20}  # ficha de Google, 20-12-2026
 REVIEWS_COUNT_TOTAL = REVIEWS_FUEN["count"] + REVIEWS_HUMA["count"]
 # Media ponderada por numero de resenas, no la media de las dos medias: con 132 y
 # 17 resenas, promediar 4,6 y 4,9 daria 4,75 y seria inflar la nota.
@@ -137,9 +137,30 @@ SEDES = {
     "mapa_embed": "https://www.google.com/maps?q=Avenida%20Campo%20Hermoso%2044,%20Humanes%20de%20Madrid&output=embed",
     "resenas_google": "https://www.google.com/maps/search/Luluca+Nails+Avenida+Campo+Hermoso+44+Humanes",
     "pill": "Recién abierto",
-    "presentacion": "Nuestro segundo salón, en la avenida Campo Hermoso: la misma carta y los mismos precios que en Fuenlabrada, con agenda y equipo propios.",
-    # Sale en la API pública de Lanzo de Humanes (18-12-2026) y no en la de Fuenlabrada.
-    "extra": "En Humanes además hacemos <b>lifting de pestañas</b> (30 €) y lifting con tinte (37 €).",
+    "presentacion": "Nuestro segundo salón, en el barrio de Campohermoso. La carta de Luluca de siempre, con algo que solo hacemos aquí: lifting de pestañas y manicura completa para hombre. Agenda propia y Andrea al frente.",
+    # Texto propio de Humanes (20-12-2026). Sale de lo que se puede comprobar:
+    # su carta en Lanzo, el mapa (OpenStreetMap: colegio, estación, a pie) y lo
+    # que repiten sus 20 reseñas de Google. PENDIENTE de que Andrea lo revise.
+    "sobre": [
+      ("Cómo es el salón de Humanes",
+       "<p>Es nuestro salón más nuevo, y en pocos meses ha juntado 20 reseñas en Google, todas de cinco estrellas. Lo que más repiten: el trato cercano, la puntualidad, que todo está limpio y ordenado, y la calidad de los materiales.</p>"
+       "<p>Al frente está Andrea. Y hay un detalle que sale en varias reseñas: al llegar te ofrecemos algo de beber mientras te atendemos, sea agua, café, té o una infusión.</p>"),
+      ("Cómo llegar",
+       "<p>Estamos en el barrio de Campohermoso, en la avenida del Campo Hermoso 44, a un paso del colegio Pedro Brimonis y del Ahorramás. Si vienes en Cercanías, la estación de Humanes (línea C-5) está a unos 12 minutos andando.</p>"
+       "<p>Abrimos de lunes a viernes de 10:00 a 20:30 y los sábados de 10:00 a 15:00, así que puedes venir a la salida del trabajo o el sábado por la mañana.</p>"),
+      ("Lo que solo hacemos en Humanes",
+       "<p>La carta es la de Luluca, la misma de Fuenlabrada, con tres servicios que solo encontrarás aquí:</p>"
+       "<ul><li><b>Lifting de pestañas</b>, solo (30 €) o con tinte (37 €).</li>"
+       "<li><b>Manicura completa para hombre</b> (20,90 €).</li>"
+       "<li><b>Retirada de acrílico con manicura básica</b> (18,90 €), para volver a tu uña natural.</li></ul>"),
+    ],
+    "faq": [
+      ("¿Dónde está Luluca Nails en Humanes?","En la avenida del Campo Hermoso 44 (28970 Humanes de Madrid), en el barrio de Campohermoso, cerca del colegio Pedro Brimonis."),
+      ("¿Se puede ir en Cercanías?","Sí. La estación de Humanes, final de la línea C-5, está a unos 12 minutos andando del salón."),
+      ("¿Qué horario tiene?","De lunes a viernes de 10:00 a 20:30 y los sábados de 10:00 a 15:00."),
+      ("¿Hacéis lifting de pestañas?","Sí, en Humanes: lifting de pestañas por 30 € o con tinte por 37 €. En el salón de Fuenlabrada no lo hacemos."),
+      ("¿Y si no puedo ir a mi cita?","Puedes anularla desde el enlace de tu recordatorio. Te pedimos que nos avises con al menos 24 horas de antelación."),
+    ],
     "texto_propio": False,
   },
 }
@@ -564,6 +585,14 @@ def build_servicios():
 GUIAS = [
   {
     "slug":"manicura-semipermanente.html", "id":"manicura-semipermanente",
+    "extra_sede":{
+      "huma":("En el salón de Humanes",
+              "<p>En Humanes tenemos además la <b>retirada de semipermanente con manicura básica y cutículas</b> (12,90 €), para cuando quieres dejar la uña al natural pero bien arreglada, y la <b>manicura completa para hombre</b> (20,90 €).</p>"),
+    },
+    "precios_sede":{
+      "huma":[("Retirar semi + manicura básica con cutículas","Solo en Humanes · 30 min","12,90 €"),
+              ("Manicura completa hombres","Solo en Humanes · 60 min","20,90 €")],
+    },
     "nav":"Manicura semipermanente",
     "title":"Manicura semipermanente en Fuenlabrada y Humanes | Luluca Nails",
     "desc":"Manicura semipermanente desde 14,90 € en Luluca Nails, Fuenlabrada y Humanes de Madrid. Esmaltes 100% veganos de larga duración. Reserva tu cita online en un minuto.",
@@ -600,6 +629,13 @@ GUIAS = [
   },
   {
     "slug":"unas-de-gel-y-acrilico.html", "id":"unas-de-gel-y-acrilico",
+    "extra_sede":{
+      "huma":("En el salón de Humanes",
+              "<p>Si quieres dejar el acrílico, en Humanes hacemos la <b>retirada de acrílico con manicura básica</b> (18,90 €): quitamos el material con cuidado y te dejamos la uña natural limpia y arreglada, sin esmaltar.</p>"),
+    },
+    "precios_sede":{
+      "huma":[("Retirar acrílico + manicura básica","Solo en Humanes · 60 min","18,90 €")],
+    },
     "nav":"Uñas de gel y acrílico",
     "title":"Uñas de gel y acrílico en Fuenlabrada y Humanes | Luluca Nails",
     "desc":"Uñas esculpidas de gel y acrílico desde 31,90 € en Luluca Nails, Fuenlabrada y Humanes de Madrid. Uñas nuevas, rellenos, baby boomer y reconstrucción de uñas mordidas.",
@@ -804,7 +840,7 @@ def build_guia(g, k):
     titulo = "%s en %s | Luluca Nails" % (g.get("nombre", g["nav"]), loc)
     desc = _en_sede(g["desc"], k)
     h1 = "%s en %s" % (g.get("nombre", g["nav"]), loc)
-    robots = None if s["texto_propio"] else "noindex, follow"
+    robots = None if (s["texto_propio"] or k in g.get("extra_sede", {})) else "noindex, follow"
     cuerpo = list(g["cuerpo"]) + ([g["extra_sede"][k]] if k in g.get("extra_sede", {}) else [])
     bloques = "".join(H2 % ("34px 0 12px", t) + _en_sede(b, k) for t, b in cuerpo)
     dura = g.get("dura_sede", {}).get(k, g["dura"])
@@ -860,9 +896,17 @@ def build_sede(k):
             "pedicura, cejas y pestañas. %s. Reserva online." % (loc, s["dir"], s["horario"]))
     servicios = "".join(
       '<a class="cat" href="%s"><div class="c-body"><h3>%s</h3><p>Desde %s · %s</p><span class="more">Ver %s en %s →</span></div></a>'
-      % (url_guia(g, k), g["nav"], g["desde"], g["dura"], g["nav"].lower(), loc) for g in GUIAS)
+      % (url_guia(g, k), g["nav"], g["desde"], g.get("dura_sede", {}).get(k, g["dura"]), g["nav"].lower(), loc) for g in GUIAS)
     grafo = negocios_grafo(k) + [migas(("Inicio","/"), ("Luluca Nails "+loc, url_sede(k)))]
-    extra = ('<p style="margin-top:14px">%s</p>' % s["extra"]) if s.get("extra") else ""
+    sobre = "".join(H2 % ("34px 0 12px", t) + b for t, b in s.get("sobre", []))
+    faq = s.get("faq", [])
+    if faq:
+        grafo.append({"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,
+          "acceptedAnswer":{"@type":"Answer","text":a}} for q, a in faq]})
+    bloque_sobre = (f'<section class="sec-pad" style="padding-top:10px"><div class="wrap" style="max-width:860px"><div class="g-cuerpo">{sobre}</div>'
+        + ((H2 % ("40px 0 14px", "Preguntas sobre el salón de " + loc)) + "".join(
+            '<details class="g-faq"><summary>%s</summary><p>%s</p></details>' % (q, a) for q, a in faq) if faq else "")
+        + '</div></section>') if (sobre or faq) else ""
     body = f"""{header(k)}
 <section class="page-hero"><span class="eyebrow">Luluca Nails · {s['pill']}</span><h1>Salón de uñas en {loc}</h1><p>{s['presentacion']}</p>
   <p class="hero-actions" style="justify-content:center;margin-top:18px"><a href="#reservar" class="btn btn-gold">{CAL_ICON} Reservar en {loc}</a> <a href="{s['wa']}" target="_blank" rel="noopener" class="btn btn-wa">{WA_ICON} WhatsApp</a></p></section>
@@ -884,9 +928,10 @@ def build_sede(k):
   </div>
 </div></section>
 <section class="cats sec-pad"><div class="wrap">
-  <div class="head"><span class="eyebrow">Qué hacemos en {loc}</span><h2>Servicios del salón de {loc}</h2><p>Uñas, pies, nail art, cejas y pestañas, depilación con hilo y gemas dentales. Precios en la <a href="servicios.html">carta completa</a>.{extra}</p></div>
+  <div class="head"><span class="eyebrow">Qué hacemos en {loc}</span><h2>Servicios del salón de {loc}</h2><p>Uñas, pies, nail art, cejas y pestañas, depilación con hilo y gemas dentales. Precios en la <a href="servicios.html">carta completa</a>.</p></div>
   <div class="cat-grid">{servicios}</div>
 </div></section>
+{bloque_sobre}
 <section class="booking sec-pad" id="reservar" style="background:#eef1ec"><div class="wrap" style="align-items:start;max-width:760px;display:block">
   <div style="text-align:center;margin-bottom:18px"><span class="eyebrow">Reserva online</span><h2 style="font-size:clamp(28px,4vw,40px);color:var(--forest);margin:10px 0 6px">Reserva en {loc}</h2><p style="color:var(--muted)">Confirmación al momento y recordatorio automático.</p></div>
   {widget_reserva(k)}
