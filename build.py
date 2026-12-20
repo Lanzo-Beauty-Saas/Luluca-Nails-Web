@@ -595,7 +595,7 @@ GUIAS = [
       ("¿Tengo que venir con las uñas limpias?","No hace falta. La retirada del semipermanente anterior va incluida en el precio del esmaltado."),
       ("¿Cuánto dura la cita?","40 minutos el esmaltado color liso. Con retirada de cutículas, francesa o la manicura completa con masaje, cuenta entre 45 y 60 minutos."),
       ("¿Los esmaltes son veganos?","Sí. Trabajamos solo con esmaltes 100% veganos y sin testar en animales, de calidad profesional y larga duración."),
-      ("¿Puedo reservar sin llamar?","Sí. Eliges salón, servicio y hora en la agenda de esta web y la cita queda confirmada al momento, con recordatorio automático."),
+      ("¿Puedo reservar sin llamar?","Sí. Eliges servicio y hora en la agenda de esta página y la cita queda confirmada al momento, con recordatorio automático."),
     ],
   },
   {
@@ -666,6 +666,119 @@ GUIAS = [
       ("¿Cuánto dura la cita?","50 minutos."),
     ],
   },
+
+  # ---- Tres páginas nuevas (20-12-2026). Sin URL vieja (`slug`): nacen ya por salón.
+  # Precios y duraciones de la carta real de cada salón en Lanzo (API pública,
+  # 20-12-2026). Lo que solo hace un salón va en `precios_sede` / `extra_sede`.
+  {
+    "id":"pedicura",
+    "nav":"Pedicura",
+    "desc":"Pedicura en Luluca Nails: desde cortar y limar con masaje (10,90 €) hasta la pedicura Deluxe Spa, con esmalte tradicional o semipermanente en pies. Reserva online.",
+    "eyebrow":"Pies",
+    "intro":"Desde un arreglo rápido de cortar, limar y masaje hasta la pedicura Deluxe Spa, la más completa de nuestra carta. Con esmalte tradicional o semipermanente, como prefieras.",
+    "desde":"10,90 €", "dura":"15 a 75 min", "aguanta":"El semi en pies, más que en manos",
+    "dura_sede":{"huma":"15 a 90 min"},
+    "cuerpo":[
+      ("Qué pedicura te toca",
+       "<p>Depende de lo que busques. Si solo quieres los pies arreglados, <b>cortar y limar con cinco minutos de masaje</b> son 15 minutos. Si quieres color, el esmaltado en pies se hace con esmalte <b>tradicional</b> o <b>semipermanente</b>. Y si quieres el tratamiento entero, la <b>pedicura Deluxe Spa</b> es la más completa de la carta: se puede hacer sin esmaltar, con esmalte tradicional o con semipermanente.</p>"
+       "<p>¿Quieres manos y pies a la vez? Tenemos un <b>combo exprés de semipermanente en manos y pies</b> en una sola cita de una hora.</p>"),
+      ("Si vienes con los pies pintados",
+       "<p>No pasa nada: la carta tiene la retirada del semipermanente de pies, sola o junto con el esmalte nuevo. Elige en la reserva la opción que la incluye y así te guardamos el tiempo que hace falta.</p>"
+       "<p>Para el dedo gordo, si la uña está rota o muy dañada, hacemos <b>uñas acrílicas en los dedos grandes</b> del pie.</p>"),
+      ("Cuánto aguanta el color",
+       "<p>En los pies la uña crece más despacio que en las manos, así que el semipermanente suele durar bastante más que en la manicura. El esmalte tradicional es más delicado: perfecto para un evento o si te gusta cambiar de color a menudo.</p>"),
+    ],
+    "precios":[
+      ("Cortar y limar uñas de pies + masaje","5 minutos de masaje · 15 min","10,90 €"),
+      ("Esmaltado tradicional pies","· 30 min","17,90 €"),
+      ("Esmaltado semipermanente color liso pies","· 30 min","18,90 €"),
+      ("Retirar semipermanente pies","· 30 min","9 €"),
+      ("Retirar semipermanente pies + esmalte tradicional","· 30 min","21,90 €"),
+      ("Retirar semi + pedicura tradicional completa","· 60 min","27 €"),
+      ("Pedicura Deluxe Spa sin esmaltado","· 60 min","28,90 €"),
+      ("Pedicura Deluxe Spa + esmalte tradicional","","33 €"),
+      ("Pedicura Deluxe Spa","","35 €"),
+      ("Combo semipermanente manos y pies exprés","Las dos cosas en una cita · 60 min","33,80 €"),
+      ("Uñas acrílicas dedos grandes pies","· 30 min","10 €"),
+    ],
+    "faq":[
+      ("¿Tengo que venir con las uñas de los pies limpias?","No. Si llevas semipermanente, reserva la opción con retirada y te lo quitamos en la misma cita."),
+      ("¿Semipermanente o tradicional en los pies?","El semipermanente sale seco y aguanta mucho más; el tradicional es más rápido de cambiar. Si no sabes cuál, pregúntanos al llegar."),
+      ("¿Puedo hacerme manos y pies a la vez?","Sí: el combo exprés de semipermanente en manos y pies es una sola cita de una hora."),
+      ("¿Puedo reservar sin llamar?","Sí. Eliges servicio y hora en la agenda de esta página y la cita queda confirmada al momento, con recordatorio automático."),
+    ],
+  },
+  {
+    "id":"cejas-y-pestanas",
+    "nav":"Cejas y pestañas",
+    "desc":"Cejas con hilo desde 10,50 €, laminado de cejas y pestañas y extensiones pelo a pelo, efecto rímel y 2D-3D en Luluca Nails. Reserva online.",
+    "eyebrow":"Cejas y pestañas",
+    "intro":"Depilación con hilo, laminado de cejas y pestañas, y extensiones de pestañas pelo a pelo, efecto rímel o 2D-3D, con sus rellenos.",
+    "desde":"10,50 €", "dura":"15 min (cejas con hilo)", "aguanta":"Según el servicio",
+    "cuerpo":[
+      ("Cejas con hilo",
+       "<p>La depilación con hilo no usa cera: se quita el vello con un hilo de algodón, pelo a pelo y con mucha precisión. Por eso va tan bien para dar forma a la ceja. Las cejas son 15 minutos, y se pueden sumar labio, frente, mejillas, patillas o la cara completa.</p>"),
+      ("Laminado de cejas y de pestañas",
+       "<p>El laminado ordena y fija la dirección del pelo que ya tienes: las cejas se ven más pobladas y peinadas, y las pestañas más elevadas, sin extensiones. Se puede hacer con tinte para que el pelo se vea más intenso.</p>"),
+      ("Extensiones de pestañas",
+       "<p>Tres estilos, de más natural a más intenso: <b>pelo a pelo</b>, <b>efecto rímel</b> y <b>2D-3D</b>. La primera puesta son unas dos horas. Para mantenerlas hacemos <b>rellenos</b>, que llevan menos tiempo y cuestan menos que empezar de cero.</p>"
+       "<p>Si alguna vez has tenido reacción a un tinte o a un pegamento cosmético, dínoslo antes de la cita.</p>"),
+    ],
+    "extra_sede":{
+      "huma":("Lifting de pestañas, en Humanes",
+              "<p>En el salón de Humanes hacemos además <b>lifting de pestañas</b>: riza tu pestaña natural desde la raíz, sin extensiones. Solo o con tinte.</p>"),
+    },
+    "precios":[
+      ("Depilación con hilo cejas","· 15 min","10,50 €"),
+      ("Combo cejas y labio","Con hilo · 30 min","17 €"),
+      ("Cara completa con hilo","· 30 min","33 €"),
+      ("Laminado de cejas o pestañas","· 45 min","35 €"),
+      ("Laminado de cejas o pestañas con tinte","","38 €"),
+      ("Extensiones pelo a pelo","Primera puesta · 120 min","40 €"),
+      ("Extensiones efecto rímel","Primera puesta · 120 min","45 €"),
+      ("Extensiones 2D-3D","Primera puesta · 120 min","50 €"),
+      ("Relleno pelo a pelo","· 90 min","30 €"),
+      ("Relleno efecto rímel","· 90 min","35 €"),
+      ("Relleno 2D-3D","· 90 min","45 €"),
+    ],
+    "precios_sede":{
+      "huma":[("Lifting de pestañas","Solo en Humanes · 45 min","30 €"),
+              ("Lifting de pestañas + tinte","Solo en Humanes · 60 min","37 €")],
+    },
+    "faq":[
+      ("¿La depilación con hilo duele?","Se nota un pellizco rápido, parecido a la pinza, pero es muy precisa y no usa cera caliente."),
+      ("¿Laminado o extensiones?","El laminado trabaja con tu propio pelo y no añade nada; las extensiones suman pestañas y volumen. Si dudas, pregúntanos en el salón."),
+      ("¿Cada cuánto hay que rellenar las extensiones?","Depende de cómo se te caiga la pestaña natural. El relleno se hace cuando empiezan a verse huecos, antes de que haga falta una puesta nueva."),
+      ("¿Puedo reservar sin llamar?","Sí. Eliges servicio y hora en la agenda de esta página y la cita queda confirmada al momento, con recordatorio automático."),
+    ],
+  },
+  {
+    "id":"gemas-dentales",
+    "nav":"Gemas dentales",
+    "desc":"Gemas dentales en Luluca Nails: un brillo en tu sonrisa por 30 €, o la gema mariposa por 75 €. Se pega sobre el diente, en 30 minutos. Reserva online.",
+    "eyebrow":"Estética",
+    "intro":"Un pequeño brillo en tu sonrisa. La gema se pega sobre la superficie del diente, sin agujerear ni limar, en una cita de media hora.",
+    "desde":"30 €", "dura":"30 min", "aguanta":"Según lo cuides",
+    "cuerpo":[
+      ("Qué es una gema dental",
+       "<p>Es un pequeño cristal que se pega sobre el esmalte del diente, normalmente en uno de los de delante para que se vea al sonreír. No se taladra ni se lima el diente: se adhiere por fuera.</p>"
+       "<p>Tenemos dos: la <b>gema dental</b> clásica y la <b>gema mariposa</b>, más llamativa.</p>"),
+      ("Cómo es la cita",
+       "<p>Media hora. Eliges la gema y el diente, la colocamos y sales con ella puesta. Te contamos en el momento cómo cuidarla los primeros días.</p>"),
+      ("Cuánto dura",
+       "<p>Depende de lo que comas y de cómo te cepilles: con cuidado, aguanta bastante tiempo. Si un día te cansas de ella, pregúntanos cómo retirarla.</p>"),
+    ],
+    "precios":[
+      ("Gema dental","· 30 min","30 €"),
+      ("Gema dental mariposa","· 30 min","75 €"),
+    ],
+    "faq":[
+      ("¿Duele ponerse una gema dental?","No. La gema se pega sobre el diente, no se agujerea ni se lima."),
+      ("¿Se puede quitar?","Sí, la gema va pegada por fuera del diente. Pregúntanos cómo cuando quieras retirarla."),
+      ("¿Cuánto tarda?","Media hora, y sales con la gema puesta."),
+      ("¿Puedo reservar sin llamar?","Sí. Eliges servicio y hora en la agenda de esta página y la cita queda confirmada al momento, con recordatorio automático."),
+    ],
+  },
 ]
 
 H2 = '<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:clamp(26px,3.4vw,34px);color:var(--forest);margin:%s">%s</h2>'
@@ -677,7 +790,7 @@ def _en_sede(texto, k):
     """El texto de una guía, llevado a un salón: los enlaces entre guías apuntan
     a las del MISMO salón, y «Fuenlabrada y Humanes de Madrid» pasa a ser ese."""
     for o in GUIAS:
-        texto = texto.replace('href="%s"' % o["slug"], 'href="%s"' % url_guia(o, k))
+        if o.get("slug"): texto = texto.replace('href="%s"' % o["slug"], 'href="%s"' % url_guia(o, k))
     return texto.replace("Fuenlabrada y Humanes de Madrid", SEDES[k]["localidad"]) \
                 .replace("Fuenlabrada y Humanes", SEDES[k]["localidad"])
 
@@ -692,11 +805,13 @@ def build_guia(g, k):
     desc = _en_sede(g["desc"], k)
     h1 = "%s en %s" % (g.get("nombre", g["nav"]), loc)
     robots = None if s["texto_propio"] else "noindex, follow"
-    bloques = "".join(H2 % ("34px 0 12px", t) + _en_sede(b, k) for t, b in g["cuerpo"])
+    cuerpo = list(g["cuerpo"]) + ([g["extra_sede"][k]] if k in g.get("extra_sede", {}) else [])
+    bloques = "".join(H2 % ("34px 0 12px", t) + _en_sede(b, k) for t, b in cuerpo)
+    dura = g.get("dura_sede", {}).get(k, g["dura"])
     filas = "".join(
       '<div class="g-fila"><div><b>%s</b>%s</div><span class="g-precio">%s</span></div>'
       % (n, ("<small>" + d + "</small>" if d else ""), pr)
-      for n, d, pr in g["precios"])
+      for n, d, pr in g["precios"] + g.get("precios_sede", {}).get(k, []))
     faqs = "".join('<details class="g-faq"><summary>%s</summary><p>%s</p></details>' % (q, _en_sede(a, k))
                    for q, a in g["faq"])
     otra = [o for o in SEDES if o != k][0]
@@ -711,7 +826,7 @@ def build_guia(g, k):
 <section class="sec-pad" style="padding-top:20px"><div class="wrap" style="max-width:860px">
   <div class="g-datos">
     <div><span>Desde</span><b>{g['desde']}</b></div>
-    <div><span>La cita dura</span><b>{g['dura']}</b></div>
+    <div><span>La cita dura</span><b>{dura}</b></div>
     <div><span>Te aguanta</span><b>{g['aguanta']}</b></div>
     <div><span>Dónde</span><b>{s['calle']}, {loc}</b></div>
   </div>
@@ -719,7 +834,7 @@ def build_guia(g, k):
   <div class="g-cuerpo">{bloques}</div>
   {H2 % ("40px 0 14px", "Precios")}
   <div class="g-precios">{filas}</div>
-  <div class="disc" style="margin:14px 0 0">Precios de la carta del salón, iguales en Fuenlabrada y en Humanes. Las duraciones son aproximadas y pueden variar según el estado de la uña.</div>
+  <div class="disc" style="margin:14px 0 0">Precios de la carta del salón de {loc}. Las duraciones son aproximadas: te confirmamos el tiempo exacto al reservar.</div>
   {H2 % ("40px 0 14px", "Preguntas frecuentes")}
   {faqs}
   {tira_guias(g['id'], k)}
@@ -1029,7 +1144,8 @@ w("cookies.html",legal_page("Política de cookies","Política de cookies de la w
 # Las guías vivían en la raíz (/manicura-semipermanente.html…) y ya estaban
 # indexadas: pasan a ser las de Fuenlabrada, el salón con su texto propio.
 for _g in GUIAS:
-    w(_g["slug"], redireccion(url_guia(_g, "fuen")))
+    if _g.get("slug"):
+        w(_g["slug"], redireccion(url_guia(_g, "fuen")))
 write_sitemap(datetime.date.today().isoformat())
 write_llms()
 write_reviews_json(os.path.join(OUT,"reviews.json"))
